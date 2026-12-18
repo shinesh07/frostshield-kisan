@@ -1,0 +1,8 @@
+# Sources and attribution
+
+- The [India Meteorological Department district portal](https://mausam.imd.gov.in/responsive/agromet_adv_ser_district_current_lo.php) is the external bulletin destination. The [Punjab bulletin](https://mausam.imd.gov.in/chandigarh/mcdata/agromet_pun.pdf#page=4) rotates. The reviewed 18 December issue covered Ludhiana but a separate validity window for potato guidance was unverified.
+- [Punjab Agricultural University](https://pau.edu/content/sandesh/14.pdf#page=6) discusses crop surface frost. The prototype makes no field-level prediction or treatment recommendation.
+- Live weather testing used [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The backend selects and normalises hourly fields and timestamps for a representative Ludhiana point. Public demo numbers are invented for the scenario.
+- Pre-recorded simulation audio uses [Amazon Polly Kajal](https://docs.aws.amazon.com/polly/latest/dg/neural-voices.html) for Hindi and Indian English and [Sarvam Bulbul v3](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api) for Telugu. The video narration uses Polly. Speech is synthetic.
+- The night landscape is original SVG artwork. Icons use [Lucide](https://lucide.dev/license). Manrope and DM Sans are bundled through Fontsource under the SIL Open Font License. React, Vite, TypeScript, Ajv and Playwright are listed in the frontend package manifest and lockfile.
+- OpenAI Codex assisted with planning, code, tests, the original illustration, deployment and documentation. The team must review before submission.
