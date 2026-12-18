@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:07,917
+A potato grower in Ludhiana faces a cold winter night. Is there an official frost warning, or just a forecast watch?
+
+2
+00:00:07,917 --> 00:00:15,917
+Our Amplify demo shows a simulated watch through one in the morning. The grower can check the district bulletin before heading out.
+
+3
+00:00:15,917 --> 00:00:23,833
+Select a time to see temperature, humidity, wind and cloud cover. These are example values for a single location.
+
+4
+00:00:23,833 --> 00:00:32,417
+The two notices are independent. If we cannot verify a current potato advisory, the card says so and links to the official source.
+
+5
+00:00:32,417 --> 00:00:40,500
+The same alert is available in English, Hindi and Telugu. Here is a short clip of the Hindi recording from Amazon Polly.
+
+6
+00:00:40,500 --> 00:00:46,083
+Test. This is only an example. Ludhiana, potato crop.
+
+7
+00:00:46,083 --> 00:00:50,500
+Test. This is only an example. Ludhiana, potato crop.
+
+8
+00:00:50,500 --> 00:00:58,333
+In this simulation, an official warning takes priority. The alert service suppresses duplicate sends for the same version.
+
+9
+00:00:58,333 --> 00:01:08,250
+The website previews email without collecting addresses. In a separate private test, a confirmed inbox received one simulated alert through Amazon SNS.
+
+10
+00:01:08,250 --> 00:01:17,250
+Amplify serves the simulation. We tested the weather backend and delivery modules separately. Live integration is still pending.
+
+11
+00:01:17,250 --> 00:01:27,083
+These are real records from Mumbai. CloudWatch logged a seven hundred and nineteen millisecond forecast run. The repeat took about fourteen milliseconds.
+
+12
+00:01:27,083 --> 00:01:36,250
+We injected a rate limit in testing. The cache preserved the original timestamp. A saved forecast cannot trigger a new watch.
+
+13
+00:01:36,250 --> 00:01:43,917
+Once no usable hours remain, weather is marked unavailable. Independent official information can still be shown.
+
+14
+00:01:43,917 --> 00:01:52,250
+Other crops and districts show the coverage limit. Calculated frost watches stay simulated until the local rules are validated.
+
+15
+00:01:52,250 --> 00:02:00,583
+A farmer can see what is known, hear it in a familiar language and check the source. Try the simulation on AWS Amplify.
