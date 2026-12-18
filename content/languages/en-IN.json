@@ -1,0 +1,19 @@
+{
+  "test": "TEST · Simulation only.",
+  "place": "Ludhiana, potato.",
+  "unsupported": "Not covered yet.",
+  "fresh": "Open-Meteo forecast for {time} IST, {temp} degrees Celsius.",
+  "saved": "Saved Open-Meteo forecast from {time} IST. Refresh failed.",
+  "unavailable": "Weather forecast unavailable.",
+  "none": "No current potato frost warning verified. Check the latest local bulletin.",
+  "officialWarning": "Official frost warning. Check the original bulletin.",
+  "lateBlightAdvisory": "Official potato late-blight advisory. Read the source before acting.",
+  "missing": "No current late-blight advisory verified.",
+  "expired": "The previous advisory expired.",
+  "valid": "{issuer}, valid until {time} IST.",
+  "watch": "FrostShield watch until {time} IST. Frost is possible. This is a simulation.",
+  "reason": "Simulated cold night",
+  "issuer": "Fictional test issuer",
+  "subject": "Potato alert",
+  "label": "TEST"
+}
