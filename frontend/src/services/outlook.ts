@@ -18,6 +18,7 @@ export type Hour = {
 };
 export type Bulletin = {
   status: string;
+  validFrom?: string | null;
   source?: string | null;
   text?: string | null;
   validUntil?: string | null;
@@ -34,8 +35,9 @@ export type View = {
   script?: string;
   cardId?: string;
   expires?: string;
+  refresh?: number;
 };
-export const demo = true;
+export const demo = import.meta.env.VITE_MODE !== "live";
 export const bulletin =
   "https://mausam.imd.gov.in/responsive/agromet_adv_ser_district_current_lo.php";
 export function sample(scenario: Scenario, lang: Lang): View {

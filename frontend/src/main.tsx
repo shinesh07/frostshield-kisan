@@ -1,3 +1,5 @@
+import { useOutlook } from "./hooks/useOutlook";
+import { Subscribe } from "./components/Subscribe";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -82,13 +84,16 @@ function Select({
     </label>
   );
 }
-function Player({ view, t }: { view: View; t: T }) {
+function Player({ view, t, lang }: { view: View; t: T; lang: Lang }) {
   const ref = useRef<HTMLAudioElement>(null);
+  const ctrl = useRef(new AbortController());
   const [playing, set] = useState(false),
     [error, fail] = useState(false);
   useEffect(() => {
     const a = ref.current;
+    const request = ctrl.current;
     return () => {
+      request.abort();
       a?.pause();
       a?.removeAttribute("src");
       a?.load();
@@ -96,7 +101,7 @@ function Player({ view, t }: { view: View; t: T }) {
   }, []);
   return (
     <div className="player">
-      {view.voice && (
+      {(view.voice || view.cardId) && (
         <>
           <audio
             ref={ref}
@@ -108,11 +113,29 @@ function Player({ view, t }: { view: View; t: T }) {
           />
           <button
             className="listen"
-            onClick={() => {
+            onClick={async () => {
               const a = ref.current;
               if (!a) return;
               if (playing) a.pause();
-              else a.play().catch(() => fail(true));
+              else
+                try {
+                  fail(false);
+                  if (
+                    view.cardId &&
+                    (!view.voice ||
+                      Date.parse(view.expires!) <= Date.now() ||
+                      error)
+                  ) {
+                    const fresh = await (
+                      await import("./services/api")
+                    ).renew(view.cardId, lang, ctrl.current.signal);
+                    if (ctrl.current.signal.aborted) return;
+                    a.src = fresh;
+                  }
+                  await a.play();
+                } catch {
+                  fail(true);
+                }
             }}
           >
             {playing ? (
@@ -126,7 +149,7 @@ function Player({ view, t }: { view: View; t: T }) {
         </>
       )}
       {error && <span role="alert">{t("audioFail")}</span>}
-      {view.script && (
+      {demo && view.script && (
         <details>
           <summary>{t("script")}</summary>
           <p>{view.script}</p>
@@ -358,8 +381,8 @@ function Dashboard({ view, t, lang }: { view: View; t: T; lang: Lang }) {
                 (lang === "en-IN" ? "" : " " + t("until"))}
           </div>
           <h1>{t(key)}</h1>
-          <p>{t(description)}</p>
-          <Player view={view} t={t} />
+          <p>{demo ? t(description) : view.script}</p>
+          <Player view={view} t={t} lang={lang} />
         </div>
       </section>
       <div className="grid">
@@ -392,7 +415,9 @@ function App() {
   document.documentElement.lang = lang;
   const t = labels(lang),
     supported = district === "ludhiana" && crop === "potato";
-  const view = sample(scenario, lang);
+  const remote = useOutlook(lang, !demo && supported);
+  const view = demo ? sample(scenario, lang) : remote.view;
+  const [opened, open] = useState(false);
   return (
     <>
       <header>
@@ -418,8 +443,11 @@ function App() {
           </div>
           <button
             className="alerts"
-            disabled={!supported}
-            onClick={() => dialog.current?.showModal()}
+            disabled={!supported || !view}
+            onClick={() => {
+              open(true);
+              dialog.current?.showModal();
+            }}
             aria-label={t("email")}
           >
             <Bell size={17} />
@@ -466,7 +494,27 @@ function App() {
           </div>
         )}
         {supported ? (
-          <Dashboard key={lang + scenario} view={view} t={t} lang={lang} />
+          view ? (
+            <Dashboard
+              key={lang + scenario + (view.cardId ?? "")}
+              view={view}
+              t={t}
+              lang={lang}
+            />
+          ) : (
+            <section className="panel empty" role="status">
+              {remote.failed ? (
+                <>
+                  <p>{t("failure")}</p>
+                  <button className="alerts" onClick={remote.reload}>
+                    {t("retry")}
+                  </button>
+                </>
+              ) : (
+                t("loading")
+              )}
+            </section>
+          )
         ) : (
           <section className="panel empty">
             <Sprout />
@@ -484,7 +532,11 @@ function App() {
           </section>
         )}
       </main>
-      <dialog ref={dialog} aria-labelledby="emailTitle">
+      <dialog
+        onClose={() => open(false)}
+        ref={dialog}
+        aria-labelledby="emailTitle"
+      >
         <div className="top">
           <Mail />
           <button
@@ -494,9 +546,15 @@ function App() {
             <X />
           </button>
         </div>
-        <h2 id="emailTitle">{t("preview")}</h2>
-        <p>{t("previewHelp")}</p>
-        <article>{view.script ?? t(view.scenario)}</article>
+        {demo && view ? (
+          <>
+            <h2 id="emailTitle">{t("preview")}</h2>
+            <p>{t("previewHelp")}</p>
+            <article>{view.script ?? t(view.scenario)}</article>
+          </>
+        ) : opened ? (
+          <Subscribe lang={lang} />
+        ) : null}
       </dialog>
     </>
   );

@@ -659,3 +659,11 @@ html:not([lang="en-IN"]) :is(h1, h2) {
     font-size: 13px;
   }
 }
+dialog input {
+  font: inherit;
+  border: 1px solid #80968c;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 6px 0 16px;
+  width: 100%;
+}
