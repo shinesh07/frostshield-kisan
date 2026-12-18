@@ -25,8 +25,9 @@ Resources:
           - !Ref WebOrigin
         AllowMethods: [GET]
       DefaultRouteSettings:
-        ThrottlingBurstLimit: 10
-        ThrottlingRateLimit: 5
+        # Allow short demo bursts while limiting sustained traffic per route.
+        ThrottlingBurstLimit: 8
+        ThrottlingRateLimit: 0.1
   WeatherFunction:
     Type: AWS::Serverless::Function
     Metadata:
@@ -60,6 +61,11 @@ Resources:
             Method: GET
             Path: /api/health
             PayloadFormatVersion: '2.0'
+  WeatherLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${WeatherFunction}'
+      RetentionInDays: 3
 Outputs:
   BaseUrl:
     Value: !Sub 'https://${WeatherApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
