@@ -1,0 +1,41 @@
+{
+  "requestId": "req-unsupported",
+  "cardId": "card-unsupported",
+  "mode": "test",
+  "district": "ludhiana",
+  "crop": "wheat",
+  "language": "en-IN",
+  "coverage": "unsupported",
+  "forecast": {
+    "status": "unavailable",
+    "point": null,
+    "source": null,
+    "fetchedAt": null,
+    "hours": []
+  },
+  "watch": null,
+  "officialWarning": {
+    "status": "unavailable",
+    "issuer": null,
+    "source": null,
+    "issuedAt": null,
+    "validFrom": null,
+    "validUntil": null,
+    "text": null
+  },
+  "lateBlightAdvisory": {
+    "status": "unavailable",
+    "issuer": null,
+    "source": null,
+    "issuedAt": null,
+    "validFrom": null,
+    "validUntil": null,
+    "text": null
+  },
+  "audio": {
+    "status": "unavailable",
+    "url": null,
+    "expiresAt": null
+  },
+  "displayText": "TEST · Not covered yet."
+}

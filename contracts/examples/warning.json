@@ -1,0 +1,41 @@
+{
+  "requestId": "req-warning",
+  "cardId": "card-warning",
+  "mode": "test",
+  "district": "ludhiana",
+  "crop": "potato",
+  "language": "en-IN",
+  "coverage": "supported",
+  "forecast": {
+    "status": "unavailable",
+    "point": null,
+    "source": null,
+    "fetchedAt": null,
+    "hours": []
+  },
+  "watch": null,
+  "officialWarning": {
+    "status": "current",
+    "issuer": "Fictional test issuer",
+    "source": "https://example.invalid/warning",
+    "issuedAt": "2026-12-19T18:00:00+05:30",
+    "validFrom": "2026-12-19T18:00:00+05:30",
+    "validUntil": "2026-12-19T23:00:00+05:30",
+    "text": "TEST · Simulated warning only."
+  },
+  "lateBlightAdvisory": {
+    "status": "unverified",
+    "issuer": null,
+    "source": null,
+    "issuedAt": null,
+    "validFrom": null,
+    "validUntil": null,
+    "text": null
+  },
+  "audio": {
+    "status": "unavailable",
+    "url": null,
+    "expiresAt": null
+  },
+  "displayText": "TEST · Simulated official warning. Weather unavailable."
+}

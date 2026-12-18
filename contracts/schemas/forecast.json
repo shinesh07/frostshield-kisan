@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Forecast",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "point",
+    "source",
+    "fetchedAt",
+    "hours"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "fresh",
+        "saved",
+        "unavailable"
+      ]
+    },
+    "point": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fetchedAt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hours": {
+      "type": "array",
+      "maxItems": 48,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "time",
+          "temperatureC",
+          "humidityPct",
+          "windKmh",
+          "cloudPct"
+        ],
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "temperatureC": {
+            "type": "number"
+          },
+          "humidityPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "windKmh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cloudPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "unavailable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "hours": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "hours": {
+            "minItems": 1
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  ]
+}

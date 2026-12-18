@@ -1,0 +1,63 @@
+{
+  "requestId": "req-saved",
+  "cardId": "card-saved",
+  "mode": "test",
+  "district": "ludhiana",
+  "crop": "potato",
+  "language": "en-IN",
+  "coverage": "supported",
+  "forecast": {
+    "status": "saved",
+    "point": "Ludhiana, Punjab",
+    "source": "https://open-meteo.com/",
+    "fetchedAt": "2026-12-19T18:00:00+05:30",
+    "hours": [
+      {
+        "time": "2026-12-19T19:00:00+05:30",
+        "temperatureC": 8,
+        "humidityPct": 65,
+        "windKmh": 4,
+        "cloudPct": 20
+      },
+      {
+        "time": "2026-12-19T20:00:00+05:30",
+        "temperatureC": 7,
+        "humidityPct": 65,
+        "windKmh": 4,
+        "cloudPct": 20
+      },
+      {
+        "time": "2026-12-19T21:00:00+05:30",
+        "temperatureC": 6,
+        "humidityPct": 65,
+        "windKmh": 4,
+        "cloudPct": 20
+      }
+    ]
+  },
+  "watch": null,
+  "officialWarning": {
+    "status": "unavailable",
+    "issuer": null,
+    "source": null,
+    "issuedAt": null,
+    "validFrom": null,
+    "validUntil": null,
+    "text": null
+  },
+  "lateBlightAdvisory": {
+    "status": "unverified",
+    "issuer": null,
+    "source": null,
+    "issuedAt": null,
+    "validFrom": null,
+    "validUntil": null,
+    "text": null
+  },
+  "audio": {
+    "status": "unavailable",
+    "url": null,
+    "expiresAt": null
+  },
+  "displayText": "TEST · Saved forecast from 18:00 IST. Refresh failed."
+}

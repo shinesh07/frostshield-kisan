@@ -1,0 +1,314 @@
+openapi: 3.1.0
+info:
+  title: FrostShield Kisan pilot
+  version: 0.1.0
+  description: Design contract only. All example files contain synthetic data.
+paths:
+  /api/forecast:
+    get:
+      operationId: forecast
+      summary: Read hourly weather for a pilot district
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forecast'
+              examples:
+                forecast:
+                  externalValue: ./examples/forecast.json
+        default:
+          description: Invalid input, forbidden request, throttling or service failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: query
+        name: district
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9-]{1,64}$
+  /api/advisory:
+    get:
+      operationId: advisory
+      summary: Read a card without sending alerts
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+              examples:
+                fresh:
+                  externalValue: ./examples/fresh.json
+                hindi:
+                  externalValue: ./examples/hindi.json
+                telugu:
+                  externalValue: ./examples/telugu.json
+                saved:
+                  externalValue: ./examples/saved.json
+                unavailable:
+                  externalValue: ./examples/unavailable.json
+                unsupported:
+                  externalValue: ./examples/unsupported.json
+                watch:
+                  externalValue: ./examples/watch.json
+                warning:
+                  externalValue: ./examples/warning.json
+                upgrade:
+                  externalValue: ./examples/upgrade.json
+                expired:
+                  externalValue: ./examples/expired.json
+        default:
+          description: Invalid input, forbidden request, throttling or service failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: query
+        name: district
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9-]{1,64}$
+      - in: query
+        name: crop
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9-]{1,64}$
+      - in: query
+        name: language
+        required: true
+        schema:
+          type: string
+          enum:
+          - en-IN
+          - hi-IN
+          - te-IN
+  /api/audio:
+    get:
+      operationId: audio
+      summary: Refresh playback information for the requested card language
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audio'
+              examples:
+                audio:
+                  externalValue: ./examples/audio.json
+        default:
+          description: Invalid input, forbidden request, throttling or service failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: query
+        name: cardId
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,100}$
+      - in: query
+        name: language
+        required: true
+        schema:
+          type: string
+          enum:
+          - en-IN
+          - hi-IN
+          - te-IN
+  /api/subscribe:
+    post:
+      operationId: subscribe
+      summary: Request SNS email confirmation for the pilot
+      responses:
+        '202':
+          description: Accepted for confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        default:
+          description: Invalid input, forbidden request, throttling or service failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Subscription'
+  /api/simulate:
+    post:
+      operationId: simulate
+      summary: Team only. Use isolated test data and a fixed test inbox
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+              examples:
+                watch:
+                  externalValue: ./examples/watch.json
+                warning:
+                  externalValue: ./examples/warning.json
+                upgrade:
+                  externalValue: ./examples/upgrade.json
+                saved:
+                  externalValue: ./examples/saved.json
+                unavailable:
+                  externalValue: ./examples/unavailable.json
+        default:
+          description: Invalid input, forbidden request, throttling or service failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Simulation'
+      security:
+      - teamToken: []
+  /api/health:
+    get:
+      operationId: health
+      summary: Read service health without secrets
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        default:
+          description: Invalid input, forbidden request, throttling or service failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Card:
+      $ref: ./schemas/card.json
+    Forecast:
+      $ref: ./schemas/forecast.json
+    Audio:
+      $ref: ./schemas/audio.json
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - requestId
+      properties:
+        code:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+        requestId:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,100}$
+    Subscription:
+      type: object
+      additionalProperties: false
+      required:
+      - email
+      - district
+      - crop
+      - language
+      properties:
+        email:
+          type: string
+          format: email
+        district:
+          type: string
+          enum:
+          - ludhiana
+        crop:
+          type: string
+          enum:
+          - potato
+        language:
+          type: string
+          enum:
+          - en-IN
+          - hi-IN
+          - te-IN
+    Receipt:
+      type: object
+      additionalProperties: false
+      required:
+      - requestId
+      - status
+      properties:
+        requestId:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,100}$
+        status:
+          type: string
+          enum:
+          - confirmation_requested
+    Simulation:
+      type: object
+      additionalProperties: false
+      required:
+      - scenario
+      - language
+      - sendTestEmail
+      properties:
+        scenario:
+          type: string
+          enum:
+          - watch
+          - warning
+          - upgrade
+          - rate-limit
+          - unavailable
+        language:
+          type: string
+          enum:
+          - en-IN
+          - hi-IN
+          - te-IN
+        sendTestEmail:
+          type: boolean
+          default: false
+    Health:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - requestId
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - degraded
+        requestId:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,100}$
+  securitySchemes:
+    teamToken:
+      type: http
+      scheme: bearer
