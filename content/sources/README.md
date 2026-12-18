@@ -1,0 +1,7 @@
+# Ludhiana source register
+
+On 18 December 2026 the [IMD Chandigarh Punjab bulletin](https://mausam.imd.gov.in/chandigarh/mcdata/agromet_pun.pdf#page=4) was issue 101/2026. Page 4 names Ludhiana in a grouped advisory and includes a potato late-blight section. The link rotates. Check the issue number before using it. This was preventive guidance, not a confirmed outbreak. The issue date alone cannot establish the precise start and expiry of crop guidance. Keep it unverified. The fog advisory on page 1 and frost advice for other crops do not establish a potato frost warning.
+
+For a new issue, check the [IMD district index](https://mausam.imd.gov.in/responsive/agromet_adv_ser_district_current_lo.php) and the actual PDF. Have a reviewer verify the issuer, area, crop, hazard, publication time and validity against the source. Add one server-controlled record per applicable hazard in content/advisories/ludhiana.json. Use officialWarning for frost and lateBlightAdvisory for official potato guidance. Use timezone-aware ISO timestamps and an exclusive end. Set reviewed to true only after those checks. A newer applicable issue supersedes an older one. Remove withdrawn records. Do not infer dates from the weather outlook or copy treatment instructions.
+
+[PAU on frost](https://pau.edu/content/sandesh/14.pdf#page=6) explains why air temperature alone does not establish frost. There is no validated independent live rule in this release. The test watch uses fictional data only. Review translations with fluent speakers before field use.
