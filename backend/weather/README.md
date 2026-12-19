@@ -1,0 +1,33 @@
+# Ludhiana forecast service
+
+This branch implements the two weather reads in the [shared contract](../../contracts/README.md). The SAM template defines an HTTP API, a Python 3.13 Lambda and one on-demand DynamoDB table. It does not send notifications, evaluate agricultural rules or build a farmer card.
+
+## Local verification
+
+From the repository root, use Python 3.13 and a virtual environment. Tests use mocked AWS and weather responses. They need no credentials or network once dependencies are installed.
+
+```sh
+python3.13 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r tests/backend/requirements.txt
+PYTHONPATH=backend python -m pytest tests/backend -q
+cfn-lint -t infra/weather.yaml
+```
+
+With the AWS SAM CLI and Make installed, build with `sam build --template-file infra/weather.yaml`. The Makefile packages only api and weather. The Lambda runtime supplies boto3. The template requires a WebOrigin parameter for CORS and supplies WEATHER_TABLE_NAME from the provisioned table. Use the BaseUrl output after a separate deployment. No public URL is included here.
+
+## API behaviour
+
+- GET /api/forecast?district=ludhiana returns the next 48 whole hours in IST on a successful refresh. Each row has temperature in Celsius, wind in km/h, humidity and cloud cover in percent. Missing or malformed district slugs return 400. Unsupported points return 404.
+- GET /api/health checks DynamoDB read access without calling the provider or exposing table names. It reports ok or degraded. It does not assert forecast freshness.
+- A storage failure returns 503 for forecast reads. A provider outage returns 200 with saved or unavailable weather. Handle these separately.
+
+## Cache and handoff
+
+[Open-Meteo](https://open-meteo.com/en/docs) reports the model grid centre, which can differ from the requested coordinates. The pilot rejects missing or nonnumeric coordinates and cells more than 15 km from the configured point. This is a routing sanity check, not a measure of forecast accuracy or farm coverage. A failed check preserves the previous snapshot. A cache with the wrong point or provider is discarded.
+
+One live record uses string partition key pk = live#ludhiana#forecast-v1. Never point a simulation at this table. A conditional update gives one caller a 60-second refresh lease and limits retries after errors. Simultaneous requests may see the previous snapshot or unavailable during a cold refresh. A late writer cannot displace a newer lease holder.
+
+The service validates hourly arrays, units, timestamps and values before replacing the snapshot. It reuses a successful response for up to 15 minutes, refreshing sooner if the next hour changes. Saved responses keep fetchedAt and drop elapsed hours. The last hour marks the end of usable coverage. During integration, only fresh results with a complete horizon may feed an independent watch. An official warning has its own validity.
+
+Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The service selects hourly data for a representative point (30.9010 N, 75.8573 E), normalises fields and adds IST offsets. Keep attribution visible in downstream displays. See [forecast API](https://open-meteo.com/en/docs) and [usage terms](https://open-meteo.com/en/terms).
