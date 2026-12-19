@@ -278,3 +278,81 @@ def test_refresh_lease_blocks_second_fetch(table):
 
     assert at(table, START, first_fetch)["status"] == "fresh"
     assert at(table, START, unexpected)["status"] == "fresh"
+
+
+def advisory(district="ludhiana", crop="potato", language="en-IN", method="GET"):
+    result = handler.handler(
+        {
+            "requestContext": {"http": {"method": method, "path": "/api/advisory"}},
+            "queryStringParameters": {
+                "district": district,
+                "crop": crop,
+                "language": language,
+            },
+        },
+        SimpleNamespace(aws_request_id="check-1"),
+    )
+    body = json.loads(result["body"])
+    assert body["requestId"] == "check-1"
+    assert result["headers"]["cache-control"] == "no-store"
+    return result["statusCode"], body
+
+
+@pytest.mark.parametrize("lang", ["en-IN", "hi-IN", "te-IN"])
+def test_connected_read(table, monkeypatch, lang):
+    from advisories.cards import words
+
+    monkeypatch.setattr(
+        provider,
+        "urlopen",
+        lambda *args, **kw: io.BytesIO(
+            json.dumps(payload(datetime.now(provider.IST))).encode()
+        ),
+    )
+    status, card = advisory(language=lang)
+    assert status == 200 and card["mode"] == "live" and card["language"] == lang
+    assert (
+        card["forecast"]["status"] == "fresh" and len(card["forecast"]["hours"]) == 48
+    )
+    assert words(lang)["place"] in card["displayText"]
+    assert card["watch"] is None and card["audio"]["url"] is None
+    assert table.scan()["Count"] == 1
+
+
+def test_advisory_validation_precedes_weather(monkeypatch):
+    monkeypatch.setattr(handler, "weather_table", unexpected)
+    for district, crop in [("agra", "potato"), ("ludhiana", "wheat")]:
+        code, card = advisory(district, crop)
+        assert code == 200 and card["coverage"] == "unsupported"
+    assert advisory(crop="!")[0] == 400
+    assert advisory(language="ta-IN")[0] == 400
+    assert advisory(method="POST")[0] == 404
+
+
+def test_warning_survives_storage_failure(monkeypatch, tmp_path):
+    from advisories import cards
+
+    now = datetime.now(provider.IST)
+    row = {
+        "district": "ludhiana",
+        "crop": "potato",
+        "issuer": "Test",
+        "kind": "officialWarning",
+        "reviewed": True,
+        "source": "https://mausam.imd.gov.in/test",
+        "issuedAt": now.isoformat(),
+        "validFrom": now.isoformat(),
+        "validUntil": (now + provider.HOUR).isoformat(),
+    }
+    (tmp_path / "advisories").mkdir()
+    (tmp_path / "advisories/ludhiana.json").write_text(json.dumps([row]))
+    (tmp_path / "languages").symlink_to(
+        cards.CONTENT / "languages", target_is_directory=True
+    )
+    monkeypatch.setattr(cards, "CONTENT", tmp_path)
+    handler.weather_table.cache_clear()
+    monkeypatch.delenv("WEATHER_TABLE_NAME", raising=False)
+    code, card = advisory()
+    assert code == 200 and card["forecast"]["status"] == "unavailable"
+    assert card["officialWarning"]["status"] == "current"
+    assert "Test" in card["displayText"]

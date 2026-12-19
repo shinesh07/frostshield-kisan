@@ -1,6 +1,6 @@
 # Member 2 handoff
 
-These Python modules evaluate a Ludhiana potato card, generate speech and handle email. Member 1 connects the routes, server secrets, storage and scheduled job. They remain separate from the public simulation.
+These Python modules evaluate a Ludhiana potato card, generate speech and handle email. The [combined preview](../../README.md#try-the-combined-review-branch) connects the advisory read only. Member 1 coordinates private delivery routes, secrets, storage and the scheduled job. They remain separate from the public simulation.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ PY
 
 ## API integration
 
-- Package `advisories/`, `notifications/`, `speech/` and `content/` as siblings at the Lambda root. Call `advisories.cards.build_card(district, crop, language, forecast, now=now)` with the validated forecast or an unavailable result and an aware time. The server owns the [source catalogue and review process](../../content/sources/README.md). No client supplies bulletin records. A missing forecast cannot remove a current official warning.
+- For a delivery worker, package `advisories/`, `notifications/`, `speech/` and `content/` as siblings at the Lambda root or point FROST_CONTENT_ROOT at a mounted catalogue. Call `advisories.cards.build_card(district, crop, language, forecast, now=now)` with the validated forecast or an unavailable result and an aware time. The server owns the [source catalogue and review process](../../content/sources/README.md). No client supplies bulletin records. A missing forecast cannot remove a current official warning.
 - Store the server-generated card by immutable `cardId`. Resolve that record and check the requested language and mode before playback. Store neither signed URLs nor credentials in the immutable card. Reads, refreshes and language changes have no email side effects.
 - Protect `simulate(scenario, language, now=now)` with team authentication. The scenarios are `watch`, `upgrade`, `warning` during a weather outage, `rate-limit` with saved weather, and `unavailable`. No live rule generates a watch. Only an explicit boolean `sendTestEmail: true` on this protected path should call the test publisher. Never take an address or topic from a simulation request.
 - Rebuild the current card at job time. Use `advisories.validity.eligible_signals(card, now=now)` to inspect active alert versions. Refresh a stale card before retrying. A status change in weather alone cannot create an alert version.

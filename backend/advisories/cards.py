@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -9,9 +10,14 @@ from pathlib import Path
 from uuid import uuid4
 
 IST = timezone(timedelta(hours=5, minutes=30))
-# Lambda package places content next to advisories. The checkout keeps it at the repository root.
+# Lambda mounts the published content layer at /opt. Tests also exercise a flat bundle.
 BASE = Path(__file__).resolve().parents[1]
-CONTENT = BASE / "content" if (BASE / "content").is_dir() else BASE.parent / "content"
+CONTENT = Path(
+    os.environ.get(
+        "FROST_CONTENT_ROOT",
+        BASE / "content" if (BASE / "content").is_dir() else BASE.parent / "content",
+    )
+)
 LANGUAGES = ("en-IN", "hi-IN", "te-IN")
 KINDS = ("officialWarning", "lateBlightAdvisory")
 NO_AUDIO = {"status": "unavailable", "url": None, "expiresAt": None}

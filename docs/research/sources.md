@@ -1,5 +1,6 @@
 # Sources and attribution
 
+- Cole and Fernando's [evaluation of mobile agricultural advice](https://dash.harvard.edu/entities/publication/73120378-ac8d-6bd4-e053-0100007fdf3b) studied cotton growers in Gujarat. It motivated making the spoken message easy to replay. Benefits for Ludhiana potato growers and offline use still need field testing.
 - The [India Meteorological Department district portal](https://mausam.imd.gov.in/responsive/agromet_adv_ser_district_current_lo.php) is the external bulletin destination. The [Punjab bulletin](https://mausam.imd.gov.in/chandigarh/mcdata/agromet_pun.pdf#page=4) rotates. The reviewed 18 December issue covered Ludhiana but a separate validity window for potato guidance was unverified.
 - [Punjab Agricultural University](https://pau.edu/content/sandesh/14.pdf#page=6) discusses crop surface frost. The prototype makes no field-level prediction or treatment recommendation.
 - Live weather testing used [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The backend selects and normalises hourly fields and timestamps for a representative Ludhiana point. Public demo numbers are invented for the scenario.

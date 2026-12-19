@@ -1,6 +1,12 @@
-# Verification record · 18 December 2026
+# Verification record
 
-## What was checked
+## Combined review · 19 December 2026
+
+The combined checkout passed 114 Python tests, 12 Chrome tests, the frontend production build and CloudFormation lint. The Lambda Makefile package was checked with an isolated content root. The connected local preview returned a fresh 48-hour Open-Meteo forecast with the same retrieval timestamp in English, Hindi and Telugu. With network access disabled, the saved Telugu text matched the last response. [Reproduce the connected check](../README.md#try-the-combined-review-branch).
+
+This run used local DynamoDB emulation. It did not deploy infrastructure or test live speech or email delivery. The offline audio demonstration uses prerecorded simulation clips. For the final recording, show actual AWS usage separately as required by the [Winter Hacks rules](https://www.wemakedevs.org/aws/winter/rules).
+
+## Earlier team checks · 18 December 2026
 
 | Check | Evidence | Boundary |
 | --- | --- | --- |

@@ -6,6 +6,23 @@ A potato grower in Ludhiana needs to know whether a cold night has prompted an o
 
 ![Simulated Ludhiana frost watch and hourly forecast](docs/screenshots/home.png)
 
+## Try the combined review branch
+
+The Amplify link above serves the earlier simulation. This branch adds [Save for offline](frontend/OFFLINE.md) and a connected, read-only preview. To show the offline flow, run the simulation below, save the watch, disconnect in Chrome and reload. The mock watch includes English, Hindi and Telugu recordings. Reconnect to check for changes. The lowest remaining hourly air temperature between 18:00 and 06:00 IST is a forecast summary. It never triggers a frost warning.
+
+For a real forecast, start in the repository root with Python 3.13 and Node 22.23 or compatible.
+
+```sh
+npm ci --prefix frontend
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r tests/backend/requirements.txt -r tests/advisories/requirements.txt
+PYTHONPATH=backend .venv/bin/python scripts/connected.py
+```
+
+Open [the local preview](http://127.0.0.1:5195/). It runs the Lambda handler locally, fetches Open-Meteo and uses a temporary Moto DynamoDB table. No AWS account is needed. It reads the checked-in bulletin catalogue. It cannot fetch new bulletins, calculate a frost watch, send mail or generate speech. A saved text card expires within 15 minutes, sooner if a refresh is due.
+
+With the server running, use `node scripts/check-connected.cjs` in a second terminal with Chrome installed. This check needs a working forecast provider. It compares all three languages against the API and reloads the saved Telugu text offline.
+
 ## Explore the demo
 
 1. Play the alert. Switch languages to hear the same simulated night in Hindi or Telugu. Changing the selection stops the old recording.
@@ -15,7 +32,7 @@ A potato grower in Ludhiana needs to know whether a cold night has prompted an o
 
 The example starts at 21:00 IST on 18 December 2026. All plotted data and warnings are synthetic. Use official, current sources for real decisions. A missing notice is no assurance of safety.
 
-## Run locally
+## Run the simulation locally
 
 Use Node 22.23 or compatible and npm. No AWS credentials are required for the simulation.
 
@@ -36,11 +53,11 @@ Deploy only the **contents** of frontend/dist to a manual Amplify hosting branch
 
 ## Integration boundary
 
-The AWS weather endpoint is disabled. The independent public simulation uses bundled data and recorded MP3s. Connected mode requires a separately integrated server and a permitted frontend origin. Its browser tests intercept the network with contract examples.
+The public simulation uses bundled data and recorded MP3s. The AWS weather endpoint is disabled. The combined server changes have only been tested locally. The regular browser test suite uses contract examples.
 
-- With VITE_MODE=live and an HTTPS VITE_API_BASE_URL set at build time, the client reads /api/advisory, requests /api/audio for renewal and submits /api/subscribe only on explicit opt-in. The forecast is embedded in the card.
+- For the [read-only server](backend/weather/README.md), set VITE_MODE=live, VITE_READ_ONLY=true and VITE_API_BASE_URL to the HTTPS API origin at build time. Allow the frontend origin in CORS. The local launcher supplies these settings automatically for loopback HTTP.
 - The client checks [shared response schemas](contracts/schemas), mode, language, coverage and freshness. It does not send a simulation token or silently substitute fixtures after a live failure.
-- The weather branch alone exposes only forecast and health. Do not point the connected client at it. The integration branch must connect the remaining routes, handle subscription confirmations, protect simulation controls and resolve versioned email links before real notifications can be enabled.
+- This branch adds GET /api/advisory to the forecast and health routes. Enabling interactive delivery still requires private audio renewal, subscription confirmation, protected simulation controls and versioned email links.
 - [Weather branch](https://github.com/shinesh07/frostshield-kisan/tree/weather-api) · [Advisory and voice branch](https://github.com/shinesh07/frostshield-kisan/tree/voice-email) · [API agreement](contracts/README.md)
 
 ## Team review

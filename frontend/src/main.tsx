@@ -43,6 +43,7 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/dm-sans";
 import "./styles/app.css";
 
+const readOnly = !demo && import.meta.env.VITE_READ_ONLY === "true";
 type T = ReturnType<typeof labels>;
 function Select({
   icon: Icon,
@@ -373,7 +374,7 @@ function Dashboard({ view, t, lang }: { view: View; t: T; lang: Lang }) {
           </div>
           <h1>{t(key)}</h1>
           <p>{demo ? t(description) : view.script}</p>
-          <Player view={view} t={t} lang={lang} />
+          {!readOnly && <Player view={view} t={t} lang={lang} />}
         </div>
       </section>
       <FieldCard view={view} lang={lang} />
@@ -433,18 +434,20 @@ function App() {
               </button>
             ))}
           </div>
-          <button
-            className="alerts"
-            disabled={!supported || !view}
-            onClick={() => {
-              open(true);
-              dialog.current?.showModal();
-            }}
-            aria-label={t("email")}
-          >
-            <Bell size={17} />
-            <span>{t("email")}</span>
-          </button>
+          {!readOnly && (
+            <button
+              className="alerts"
+              disabled={!supported || !view}
+              onClick={() => {
+                open(true);
+                dialog.current?.showModal();
+              }}
+              aria-label={t("email")}
+            >
+              <Bell size={17} />
+              <span>{t("email")}</span>
+            </button>
+          )}
         </div>
       </header>
       <main className="wrap">
@@ -479,6 +482,12 @@ function App() {
             </div>
           )}
         </div>
+        {readOnly && (
+          <div className="banner">
+            <Info size={14} />
+            {t("textOnly")} · {t("source")} · Open-Meteo
+          </div>
+        )}
         {demo && (
           <div className="banner">
             <Info size={14} />
