@@ -1,0 +1,245 @@
+import io
+import json
+from datetime import datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.error import HTTPError
+
+import boto3
+import pytest
+import yaml
+from api import handler
+from jsonschema import Draft202012Validator, FormatChecker
+from moto import mock_aws
+from weather import provider, service
+
+START = datetime(2026, 12, 18, 23, 45, tzinfo=provider.IST)
+CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
+SCHEMAS = yaml.safe_load((CONTRACTS / "openapi.yaml").read_text())["components"][
+    "schemas"
+]
+FORECAST = Draft202012Validator(
+    json.loads((CONTRACTS / "schemas/forecast.json").read_text()),
+    format_checker=FormatChecker(),
+)
+
+
+@pytest.fixture
+def table(monkeypatch):
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "ap-south-1")
+    monkeypatch.setenv("WEATHER_TABLE_NAME", "Weather")
+    handler.weather_table.cache_clear()
+    with mock_aws():
+        db = boto3.resource("dynamodb")
+        yield db.create_table(
+            TableName="Weather",
+            BillingMode="PAY_PER_REQUEST",
+            KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}],
+            AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"}],
+        )
+    handler.weather_table.cache_clear()
+
+
+def payload(now=START):
+    first = provider.next_hour(now).replace(tzinfo=None)
+    times = [
+        (first + i * provider.HOUR).isoformat(timespec="minutes") for i in range(-1, 48)
+    ]
+    return {
+        "timezone": "Asia/Kolkata",
+        "utc_offset_seconds": 19800,
+        "hourly_units": {
+            "time": "iso8601",
+            "temperature_2m": "°C",
+            "relative_humidity_2m": "%",
+            "wind_speed_10m": "km/h",
+            "cloud_cover": "%",
+        },
+        "hourly": {
+            "time": times,
+            "temperature_2m": [4.1] * 49,
+            "relative_humidity_2m": [85] * 49,
+            "wind_speed_10m": [5.2] * 49,
+            "cloud_cover": [0] * 49,
+        },
+    }
+
+
+def at(table, now, fetch):
+    result = service.forecast(table, fetch, lambda: now)
+    FORECAST.validate(result)
+    return result
+
+
+def throttled():
+    raise HTTPError(provider.URL, 429, "Too many requests", {}, None)
+
+
+def unexpected():
+    pytest.fail("unexpected provider call")
+
+
+def test_live_then_backoff_recovery_and_expiry(table):
+    fresh = at(table, START, payload)
+    assert fresh["status"] == "fresh" and len(fresh["hours"]) == 48
+    assert fresh["hours"][0]["time"] == "2026-12-19T00:00:00+05:30"
+    assert fresh["hours"][-1]["time"] == "2026-12-20T23:00:00+05:30"
+    assert at(table, START + timedelta(minutes=5), unexpected) == fresh
+    later = START + provider.HOUR
+    saved = at(table, later, throttled)
+    assert saved == {**fresh, "hours": fresh["hours"][1:], "status": "saved"}
+    assert at(table, later + timedelta(seconds=30), unexpected) == saved
+    retry = later + timedelta(minutes=1)
+    new = at(table, retry, lambda: payload(retry))
+    assert new["status"] == "fresh" and new["fetchedAt"] == retry.isoformat()
+    assert at(table, retry + 48 * provider.HOUR, throttled) == service.unavailable()
+
+
+@pytest.mark.parametrize(
+    "error", [TimeoutError(), HTTPError(provider.URL, 503, "", {}, None)]
+)
+def test_cold_outage(table, error):
+    def fail():
+        raise error
+
+    assert at(table, START, fail) == service.unavailable()
+    assert at(table, START, unexpected) == service.unavailable()
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "zone",
+        "units",
+        "gap",
+        "duplicate",
+        "short",
+        "null",
+        "negative",
+        "bool",
+        "nan",
+        "bad_pct",
+        "missing",
+    ],
+)
+def test_invalid_refresh_preserves_snapshot(table, case):
+    at(table, START, payload)
+    before = table.get_item(Key=service.KEY)["Item"]["snapshot"]
+    now = START + provider.HOUR
+    bad = payload(now)
+    hours = bad["hourly"]
+    if case == "zone":
+        bad["utc_offset_seconds"] = 0
+    elif case == "units":
+        bad["hourly_units"]["wind_speed_10m"] = "mph"
+    elif case == "gap":
+        hours["time"][5] = hours["time"][7]
+    elif case == "duplicate":
+        hours["time"][8] = hours["time"][7]
+    elif case == "short":
+        hours["time"].pop()
+    elif case == "null":
+        hours["temperature_2m"][2] = None
+    elif case == "negative":
+        hours["wind_speed_10m"][2] = -1
+    elif case == "bool":
+        hours["cloud_cover"][2] = True
+    elif case == "nan":
+        hours["temperature_2m"][2] = float("nan")
+    elif case == "bad_pct":
+        hours["relative_humidity_2m"][2] = 101
+    else:
+        del hours["cloud_cover"]
+    assert at(table, now, lambda: bad)["status"] == "saved"
+    assert table.get_item(Key=service.KEY)["Item"]["snapshot"] == before
+
+
+def test_late_refresh_cannot_overwrite_newer_snapshot(table):
+    newer = START + timedelta(minutes=2)
+
+    def slow_fetch():
+        assert at(table, START, unexpected) == service.unavailable()
+        at(table, newer, lambda: payload(newer))
+        return payload()
+
+    at(table, START, slow_fetch)
+    assert at(table, newer, unexpected)["fetchedAt"] == newer.isoformat()
+
+
+def request(path, district=None):
+    event = {
+        "requestContext": {"http": {"method": "GET", "path": path}},
+        "queryStringParameters": {"district": district} if district else None,
+    }
+    res = handler.handler(event, SimpleNamespace(aws_request_id="req-123"))
+    body = json.loads(res["body"])
+    if res["statusCode"] != 200:
+        Draft202012Validator(SCHEMAS["Error"]).validate(body)
+    elif path == "/api/health":
+        Draft202012Validator(SCHEMAS["Health"]).validate(body)
+    else:
+        FORECAST.validate(body)
+    return res["statusCode"], body
+
+
+@pytest.mark.parametrize(
+    "district,code",
+    [
+        (None, 400),
+        ("Ludhiana", 400),
+        ("a" * 65, 400),
+        ("ludhiana,agra", 400),
+        ("agra", 404),
+    ],
+)
+def test_input_validation_before_storage(district, code):
+    assert request("/api/forecast", district)[0] == code
+
+
+def test_gateway_to_dynamodb(table, monkeypatch):
+    monkeypatch.setattr(
+        provider,
+        "urlopen",
+        lambda *args, **kwargs: io.BytesIO(
+            json.dumps(payload(datetime.now(provider.IST))).encode()
+        ),
+    )
+    assert request("/api/health") == (200, {"status": "ok", "requestId": "req-123"})
+    status, body = request("/api/forecast", "ludhiana")
+    assert status == 200 and body["status"] == "fresh"
+    assert table.get_item(Key=service.KEY)["Item"]["fetchedAt"] == body["fetchedAt"]
+
+
+def test_unconfigured_storage(monkeypatch):
+    handler.weather_table.cache_clear()
+    monkeypatch.delenv("WEATHER_TABLE_NAME", raising=False)
+    assert request("/api/health")[1]["status"] == "degraded"
+    assert request("/api/forecast", "ludhiana")[0] == 503
+
+
+def test_gateway_malformed_response_does_not_return_503(table, monkeypatch):
+    monkeypatch.setattr(provider, "urlopen", lambda *a, **kw: io.BytesIO(b"not json"))
+    assert request("/api/forecast", "ludhiana") == (200, service.unavailable())
+
+
+def test_corrupt_cache_during_outage(table):
+    table.put_item(Item={**service.KEY, "snapshot": "{}"})
+    assert at(table, START, throttled) == service.unavailable()
+
+
+def test_hour_boundary_forces_refresh(table):
+    before = START.replace(minute=59)
+    after = before + timedelta(minutes=2)
+    at(table, before, payload)
+    refreshed = at(table, after, lambda: payload(after))
+    assert refreshed["hours"][0]["time"] == "2026-12-19T01:00:00+05:30"
+    assert refreshed["fetchedAt"] == after.isoformat()
+
+
+def test_refresh_lease_blocks_second_fetch(table):
+    def first_fetch():
+        assert at(table, START, unexpected) == service.unavailable()
+        return payload()
+
+    assert at(table, START, first_fetch)["status"] == "fresh"
+    assert at(table, START, unexpected)["status"] == "fresh"

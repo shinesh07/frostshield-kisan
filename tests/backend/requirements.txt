@@ -1,0 +1,6 @@
+boto3>=1.35,<2
+moto[dynamodb]>=5,<6
+pytest>=8,<10
+jsonschema[format]>=4.23,<5
+PyYAML>=6,<7
+cfn-lint>=1,<2
