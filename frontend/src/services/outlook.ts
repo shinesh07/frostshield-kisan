@@ -1,0 +1,81 @@
+import type { Lang } from "../text";
+import transcripts from "../transcripts.json";
+export const scenarios = [
+  "watch",
+  "warning",
+  "upgrade",
+  "normal",
+  "saved",
+  "unavailable",
+] as const;
+export type Scenario = (typeof scenarios)[number];
+export type Hour = {
+  time: string;
+  temperatureC: number;
+  humidityPct: number;
+  windKmh: number;
+  cloudPct: number;
+};
+export type Bulletin = {
+  status: string;
+  validFrom?: string | null;
+  source?: string | null;
+  text?: string | null;
+  validUntil?: string | null;
+  issuer?: string | null;
+};
+export type View = {
+  hours: Hour[];
+  stamp?: string;
+  scenario: Scenario;
+  end?: string;
+  notice: Bulletin;
+  disease: Bulletin;
+  voice?: string;
+  script?: string;
+  cardId?: string;
+  expires?: string;
+  refresh?: number;
+};
+export const demo = import.meta.env.VITE_MODE !== "live";
+export const bulletin =
+  "https://mausam.imd.gov.in/responsive/agromet_adv_ser_district_current_lo.php";
+export function sample(scenario: Scenario, lang: Lang): View {
+  const base = Date.parse("2026-12-18T21:00:00+05:30");
+  const time = (n: number) => new Date(base + n * 3600000).toISOString();
+  const degrees = [
+    4, 3, 2, 1, 1, 2, 2, 3, 4, 6, 8, 10, 12, 13, 14, 15, 15, 14, 12, 10, 8, 7,
+    6, 5,
+  ];
+  const hours = Array.from(
+    { length: scenario === "unavailable" ? 0 : scenario === "saved" ? 44 : 48 },
+    (_, i) => {
+      const temperatureC =
+        degrees[i % 24] + (i >= 24 ? 2 : 0) + (scenario === "normal" ? 5 : 0);
+      return {
+        time: time(i + 1),
+        temperatureC,
+        humidityPct: i < 4 ? 70 : 86 - 2 * temperatureC,
+        windKmh: i < 4 ? 4 : 3 + (i % 6),
+        cloudPct: i < 4 ? 20 : 10 + ((i * 7) % 32),
+      };
+    },
+  );
+  const warning = ["warning", "upgrade"].includes(scenario);
+  const notice = warning
+    ? { status: "current", validUntil: time(4) }
+    : { status: "unverified" };
+  return {
+    scenario,
+    stamp:
+      scenario === "unavailable"
+        ? undefined
+        : time(scenario === "saved" ? -4 : 0),
+    hours,
+    notice,
+    disease: { status: "unverified" },
+    end: warning || scenario === "watch" ? time(4) : undefined,
+    voice: scenario === "watch" ? "/audio/" + lang + ".mp3" : undefined,
+    script: scenario === "watch" ? transcripts[lang] : undefined,
+  };
+}

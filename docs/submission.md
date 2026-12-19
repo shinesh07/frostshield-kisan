@@ -1,0 +1,15 @@
+# FrostShield Kisan · A winter outlook for potato growers
+
+A grower in Ludhiana sees a cold forecast before evening fieldwork. Is frost possible, or has an agency issued a warning? FrostShield Kisan puts that distinction first. The [interactive simulation](https://demo.d3bdd5zol5ixd0.amplifyapp.com/) lets the grower inspect hourly conditions, listen in English, Hindi or Telugu, and open IMD’s district bulletins. A missing or expired notice stays visible as an information gap.
+
+## What we built
+
+AWS Amplify hosts the mobile interface. In a separate Mumbai deployment, API Gateway and Lambda retrieved hourly Open-Meteo data. DynamoDB kept the last valid response. An injected rate-limit test checked that a failed refresh preserved the original time and could not create another watch. CloudWatch logged the Lambda runs.
+
+The advisory module checks district, crop and validity. Amazon Polly generated English and Hindi speech, and Sarvam generated Telugu speech. We verified private S3 playback with Polly and received a labelled test alert through Amazon SNS. The public simulation plays recordings and previews email without collecting addresses.
+
+## Limits and next steps
+
+The pilot covers one district and one crop. The public API is disabled. The connected client has been tested against simulated responses. Live integration, user testing, language review and regional validation remain. Independent frost watches are simulated. No claim is made about crop losses prevented.
+
+OpenAI Codex assisted with research, implementation, testing, deployment and presentation. [Sources and attribution](research/sources.md) · [Architecture](architecture/pilot.svg) · [Verification](verification.md)

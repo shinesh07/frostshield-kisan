@@ -1,0 +1,23 @@
+# Verification record · 18 December 2026
+
+## What was checked
+
+| Check | Evidence | Boundary |
+| --- | --- | --- |
+| AWS Amplify | The demo deployment succeeded. A separate Chrome run loaded the hosted page, played all three MP3s, switched scenarios and opened the email preview. No /api/ requests occurred. | Static demo only |
+| Browser tests | Five Playwright tests passed in Chrome. They cover phone layouts, hour selection, unsupported locations and crops, all three recordings, cancellation, audio failure, email preview, opt-in, malformed or stale live data and recovery. | Live client requests were intercepted with fixtures |
+| Weather backend | At 20:38 IST the deployed API returned 48 hours. A repeat response matched the DynamoDB snapshot. | API Gateway disabled after testing |
+| Delivery | One private simulated SNS alert reached a confirmed inbox. Polly playback used private S3. The Sarvam recording passed local MP3 and emulated cache checks. | Temporary test resources removed. Public email is a preview |
+| Backend tests | 26 weather and 40 advisory, audio and delivery tests passed together in a temporary combined checkout. | Branches still await review and integration |
+
+![CloudWatch duration and DynamoDB values reformatted from the AWS CLI with identifiers removed](screenshots/aws-check.png)
+
+The two forecast calls took 718.60 ms and 13.73 ms in Lambda. These are individual observations. They do not establish typical latency or guaranteed speedup.
+
+## Before enabling connected mode
+
+- Test on real devices with fluent speakers. Check whether a grower can identify the warning source, validity and next step without help.
+- Confirm local sources, review translations and obtain validation for regional rules. Do not send unvalidated watches.
+- Resolve the current card from an authorised server, verify audio expiry and ensure opt-out works. Check the deployed CORS origin.
+- Run the browser suite and a private integration test on the final revision. Verify saved weather during a forced provider rate limit, then expiry, without sending a new calculated alert.
+- Check the [rules](https://www.wemakedevs.org/aws/winter/rules), signed-out repository link, public or unlisted YouTube link and team verification before a single team submission. The video file is local pending publication.
