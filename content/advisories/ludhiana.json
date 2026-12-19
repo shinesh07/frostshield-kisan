@@ -1,0 +1,14 @@
+[
+  {
+    "kind": "lateBlightAdvisory",
+    "district": "ludhiana",
+    "crop": "potato",
+    "issuer": "IMD Chandigarh · AMFU Ludhiana · 101/2026",
+    "source": "https://mausam.imd.gov.in/chandigarh/mcdata/agromet_pun.pdf#page=4",
+    "issueDate": "2026-12-18",
+    "issuedAt": null,
+    "validFrom": null,
+    "validUntil": null,
+    "reviewed": false
+  }
+]
