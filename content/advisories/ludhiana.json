@@ -1,0 +1,17 @@
+[
+  {
+    "kind": "lateBlightAdvisory",
+    "district": "ludhiana",
+    "crop": "potato",
+    "issuer": "IMD Chandigarh · AMFU Ludhiana · 101/2026",
+    "source": "https://mausam.imd.gov.in/chandigarh/mcdata/agromet_pun.pdf#page=4",
+    "issueDate": "2026-12-18",
+    "issuedAt": null,
+    "validFrom": null,
+    "validUntil": null,
+    "reviewed": false,
+    "districtSource": "https://imdagrimet.gov.in/Services/DistrictBulletin.php?state=Punjab&district=Ludhiana&language=English#page=2",
+    "checkedOn": "2026-12-19",
+    "reviewNotes": "Preventive potato guidance only. No exact issue time or crop-specific validity window stated. Frost advice applies to sugarcane."
+  }
+]
