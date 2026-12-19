@@ -1,3 +1,5 @@
+import { date } from "./services/night";
+import { FieldCard } from "./components/FieldCard";
 import { useOutlook } from "./hooks/useOutlook";
 import { Subscribe } from "./components/Subscribe";
 import { useState, useEffect, useRef } from "react";
@@ -42,17 +44,6 @@ import "@fontsource-variable/dm-sans";
 import "./styles/app.css";
 
 type T = ReturnType<typeof labels>;
-const date = (value: string, lang: Lang, withDay = false) =>
-  new Intl.DateTimeFormat(lang, {
-    timeZone: "Asia/Kolkata",
-    ...(withDay ? { day: "numeric", month: "short" } : {}),
-    hour: "numeric",
-    minute: withDay ? "2-digit" : undefined,
-    hour12: true,
-  })
-    .format(new Date(value))
-    .replace("am", "AM")
-    .replace("pm", "PM");
 function Select({
   icon: Icon,
   title,
@@ -385,6 +376,7 @@ function Dashboard({ view, t, lang }: { view: View; t: T; lang: Lang }) {
           <Player view={view} t={t} lang={lang} />
         </div>
       </section>
+      <FieldCard view={view} lang={lang} />
       <div className="grid">
         <Graph view={view} lang={lang} t={t} />
         <Sources view={view} lang={lang} t={t} />
@@ -416,7 +408,7 @@ function App() {
   const t = labels(lang),
     supported = district === "ludhiana" && crop === "potato";
   const remote = useOutlook(lang, !demo && supported);
-  const view = demo ? sample(scenario, lang) : remote.view;
+  const view = supported ? (demo ? sample(scenario, lang) : remote.view) : null;
   const [opened, open] = useState(false);
   return (
     <>
@@ -546,11 +538,11 @@ function App() {
             <X />
           </button>
         </div>
-        {demo && view ? (
+        {demo ? (
           <>
             <h2 id="emailTitle">{t("preview")}</h2>
             <p>{t("previewHelp")}</p>
-            <article>{view.script ?? t(view.scenario)}</article>
+            <article>{view?.script}</article>
           </>
         ) : opened ? (
           <Subscribe lang={lang} />
