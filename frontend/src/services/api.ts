@@ -6,7 +6,9 @@ import forecastSchema from "../../../contracts/schemas/forecast.json";
 import type { Lang } from "../text";
 import type { View, Hour, Bulletin } from "./outlook";
 
-const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
+const origin = import.meta.env.VITE_API_BASE_URL;
+const base =
+  origin === "/" ? window.location.origin : origin?.replace(/\/$/, "");
 const validator = formats(new Ajv({ strict: false }));
 validator.addSchema(audioSchema, "audio.json");
 validator.addSchema(forecastSchema, "forecast.json");

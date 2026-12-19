@@ -2,9 +2,8 @@ import type { ComponentProps } from "react";
 
 // Slim adaptation of shadcn/ui Button. All actions here are native buttons.
 const variants = {
-  solid: "bg-ice text-ink hover:bg-[#c1e9ff]",
-  outline:
-    "border border-white/20 bg-slate-900/30 text-white hover:bg-white/10",
+  solid: "bg-pine text-white hover:bg-[#0c493e]",
+  outline: "border border-[#bdd0c9] bg-white/85 text-pine hover:bg-[#e8f3ef]",
 };
 export function Button({
   variant = "solid",

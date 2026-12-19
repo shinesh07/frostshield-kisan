@@ -3,9 +3,25 @@ const {
   chromium,
   expect,
 } = require("../frontend/node_modules/@playwright/test");
+const { createConnection } = require("node:net");
+const { once } = require("node:events");
 const origin = "http://127.0.0.1:5195";
 
 async function verify() {
+  // A browser can preconnect without sending a request on that socket.
+  const idle = createConnection({ host: "127.0.0.1", port: 5195 });
+  try {
+    await once(idle, "connect");
+    for (const host of ["127.0.0.1", "localhost"]) {
+      const index = await fetch(`http://${host}:5195/`, {
+        signal: AbortSignal.timeout(3500),
+      });
+      expect(index.status).toBe(200);
+      expect(await index.text()).toContain("FrostShield");
+    }
+  } finally {
+    idle.destroy();
+  }
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const context = await browser.newContext({

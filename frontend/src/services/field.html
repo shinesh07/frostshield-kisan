@@ -14,9 +14,9 @@
         box-sizing: border-box;
       }
       body {
-        color-scheme: dark;
-        background: #090f19;
-        color: #eff6ff;
+        color-scheme: light;
+        background: #f7f8f4;
+        color: #142f2b;
         margin: 0;
         font:
           16px/1.55 system-ui,
@@ -53,7 +53,7 @@
       }
       button:focus-visible,
       a:focus-visible {
-        outline: 3px solid #ffcf87;
+        outline: 3px solid #825113;
         outline-offset: 3px;
       }
       @media (max-width: 380px) {
@@ -62,25 +62,25 @@
         }
       }
       header span {
-        color: #94d6ff;
+        color: #126653;
       }
       #network {
         border-radius: 12px;
-        background: #1d344e;
-        color: #b6e3ff;
+        background: #e0eee7;
+        color: #0c5c4c;
         padding: 3px 10px;
         letter-spacing: 0;
         font-size: 13px;
       }
       #badge {
-        background: #302823;
-        color: #ffcf87;
+        background: #fff3d9;
+        color: #825113;
         padding: 9px 13px;
         font-size: 14px;
         border-radius: 10px;
       }
       nav {
-        background: #101c2c;
+        background: #e7ede8;
         border-radius: 12px;
         padding: 4px;
         gap: 4px;
@@ -92,7 +92,7 @@
         font: inherit;
         font-weight: 650;
         font-size: 14px;
-        color: #bce1ff;
+        color: #175446;
         background: transparent;
         text-decoration: none;
         padding: 11px 8px;
@@ -101,25 +101,25 @@
         text-align: center;
       }
       nav button[aria-pressed="true"] {
-        background: #243d58;
+        background: white;
         box-shadow: 0 1px 5px #1233;
       }
       article {
         overflow: hidden;
-        background: #111b2a;
-        border: 1px solid #27384d;
+        background: #ffffff;
+        border: 1px solid #d6e1da;
         border-radius: 20px;
         margin: 18px 0;
       }
       section {
         padding: 24px;
-        background: #06162b;
-        border-bottom: 1px solid #27384d;
-        color: white;
+        background: #eff6f2;
+        border-bottom: 1px solid #d6e1da;
+        color: #0e4034;
       }
       #scene {
         width: 100%;
-        height: 100px;
+        height: clamp(110px, 36vw, 155px);
         display: block;
         object-fit: cover;
         object-position: 76% 52%;
@@ -127,7 +127,7 @@
         mask-image: linear-gradient(transparent, black 22%);
       }
       #place {
-        color: #b7e5ff;
+        color: #126253;
         font-size: 15px;
       }
       h1 {
@@ -135,9 +135,15 @@
         line-height: 1.3;
         font-size: 32px;
       }
+      h1:lang(en) {
+        font-family: Georgia, serif;
+        font-size: 38px;
+        letter-spacing: -0.035em;
+        font-weight: 500;
+      }
       #low {
         font-size: 15px;
-        color: #ffe1a0;
+        color: #1c5346;
       }
       aside {
         padding: 20px;
@@ -156,20 +162,20 @@
       small {
         font-size: 14px;
         display: block;
-        color: #abbcd2;
+        color: #50685f;
         white-space: pre-line;
       }
       #source {
         padding-top: 14px;
-        border-top: 1px solid #27384d;
+        border-top: 1px solid #d6e1da;
         margin-top: 12px;
       }
       footer a {
-        color: #06182b;
-        background: #94d6ff;
+        color: white;
+        background: #105c4e;
       }
       footer button {
-        color: #c7dcf4;
+        color: #445f56;
       }
       [hidden] {
         display: none !important;
@@ -197,14 +203,14 @@
                 y2="42"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stop-color="#dcf7ff" />
-                <stop offset=".5" stop-color="#86d6ff" />
-                <stop offset="1" stop-color="#438ffd" />
+                <stop stop-color="#318373" />
+                <stop offset=".5" stop-color="#116252" />
+                <stop offset="1" stop-color="#093e34" />
               </linearGradient>
               <path
                 id="flake"
                 d="M22 9v13m-4-10 4 3 4-3"
-                stroke="#071932"
+                stroke="#fffdf2"
                 stroke-width="2.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"

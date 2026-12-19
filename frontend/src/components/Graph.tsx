@@ -138,15 +138,15 @@ export function Graph({
               <svg viewBox="0 0 100 100" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="frost" x2="0%" y2="100%">
-                    <stop stopColor="#5ab6ff" stopOpacity=".38" />
-                    <stop offset="1" stopColor="#3b86d4" stopOpacity=".02" />
+                    <stop stopColor="#33a18a" stopOpacity=".38" />
+                    <stop offset="1" stopColor="#9edec4" stopOpacity=".02" />
                   </linearGradient>
                 </defs>
                 {[25, 55, 85].map((y) => (
                   <path
                     key={y}
                     d={`M0 ${y}H100`}
-                    stroke="#a3c6ff26"
+                    stroke="#d6e3dc"
                     strokeDasharray="3 5"
                     vectorEffect="non-scaling-stroke"
                   />
@@ -156,7 +156,7 @@ export function Graph({
                     <path d={`${line}L100 100H0Z`} fill="url(#frost)" />
                     <path
                       d={line}
-                      stroke="#83cdff"
+                      stroke="#198270"
                       strokeWidth="2.6"
                       fill="none"
                       strokeLinecap="round"

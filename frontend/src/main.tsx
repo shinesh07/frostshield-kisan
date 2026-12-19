@@ -41,6 +41,7 @@ import { Landscape, Reading } from "./components/Landscape";
 import { Graph } from "./components/Graph";
 import { Button } from "./components/ui/Button";
 import "@fontsource-variable/manrope";
+import "@fontsource-variable/fraunces/standard.css";
 import "@fontsource-variable/dm-sans";
 import "./styles/app.css";
 
@@ -207,7 +208,10 @@ function Sources({ view, t, lang }: { view: View; t: T; lang: Lang }) {
 function Dashboard({ view, t, lang }: { view: View; t: T; lang: Lang }) {
   const low = nightLow(view.hours, demo ? demoTime : Date.now());
   const lowIndex = low ? view.hours.indexOf(low) : 0;
-  const [period, setPeriod] = useState(lowIndex < 12 ? 12 : 24);
+  // Leave room to see the morning after the low, even on a late forecast.
+  const [period, setPeriod] = useState(
+    lowIndex < 8 ? 12 : lowIndex < 20 ? 24 : 48,
+  );
   const [index, select] = useState(lowIndex);
   const [running, play] = useState(false);
   const hero = useRef<HTMLElement>(null);

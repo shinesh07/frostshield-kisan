@@ -1,8 +1,8 @@
 # Punjab field artwork
 
-The built-in OpenAI image generation tool produced three illustrative views of one imaginary farm. Each edit used the original night image as its reference. The interface selects artwork by the hour in IST. The landscape is decorative. Weather readings come from the hourly data, and the artwork has no effect on the bulletin status.
+The built-in OpenAI image generation tool produced three illustrative views of one imaginary farm. Dawn, daylight and the lighter moonlit scene all use the original night image as their reference. The interface selects artwork by the hour in IST. The landscape is decorative. Weather readings come from the hourly data, and the artwork has no effect on the bulletin status.
 
-The [WebP exports](../../frontend/public/landscape/) are night.webp, dawn.webp and day.webp, with a smaller -sm.webp version of each for phones. The production images were encoded with cwebp at quality 85 for the 2172 × 724 originals and quality 79 for 1170 × 390 mobile versions.
+The [WebP exports](../../frontend/public/landscape/) are night.webp, dawn.webp and day.webp, with a smaller -sm.webp version of each for phones. The 2172 × 724 scenes were encoded with cwebp at quality 85 and the 1170 × 390 mobile versions at quality 79. The light moonlit image uses 87 and 81 respectively.
 
 ## Night prompt
 
@@ -19,3 +19,7 @@ Lighting and time-of-day edit for a matched time lapse. Keep the reference photo
 ## Daylight edit prompt
 
 Lighting and time-of-day edit for a matched time lapse. Keep the reference photograph exactly aligned, same 3:1 ultra wide panoramic image ratio, same scene, same camera, same crop rows, houses and trees and horizon and all geometry. Change only the lighting, sky and time to sunny winter daytime in the fields of Punjab. Replace moon and stars with beautiful soft blue sky, scattered delicate wispy small white clouds. Crisp clear sunlight coming from the upper right out of frame, sunlight on the tops of the lively rich green potato plants and their slightly dewy leaves. The frost has melted. Whitewashed and brick simple farmhouse walls in sunlight, no lights in windows, trees green, soft morning haze at the horizon. Natural cinematic daylight photograph, cool sky, fresh atmospheric greens, clean light. Keep leftmost 36% in deep cool blue shadows for later text as in original. No lettering or UI, no people, no other changes.
+
+## Light moonlit landscape edit prompt
+
+Edit the supplied panorama's lighting and colors for a luxury LIGHT editorial weather interface. Preserve the exact 3:1 panoramic framing, same viewpoint and size of the original image. Keep the geometry of the same Punjabi potato farm with leafy rows, trees, tiny warm lights in the farmhouses, and round luminous full moon in the same places, but transform the palette entirely. Create an exquisite light, airy, high key fine-art photograph of an icy winter blue hour. Soft silvery glowing mist, pearl, pale powder blue, sage and a little soft pale apricot-pink in the sky near the horizon. Dreamy yet crisp full moon with lunar details in a luminous powder blue sky. Realistic soft feathery cirrus clouds. The right half has lovely contrast, rich natural sage and deep pine green foliage with sparkling frost on the leaves in the foreground at right and mist between the layers. Lift the shadows so everything feels fresh and clear. Make the left 40% recede seamlessly into nearly white mint-ivory fog, with very little detail on left for future dark text overlay, blend gradually and organically. Delicate daylight-like brightness, no heavy dark areas. Natural colors. Keep the advanced frost details, perspective and character. No new objects, no text, no letters, no logos, no UI, no people.
