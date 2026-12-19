@@ -33,6 +33,8 @@ def read_snapshot(table, now):
         return unavailable()
     try:
         data = json.loads(item["snapshot"])
+        if data["point"] != provider.POINT or data["source"] != provider.SOURCE:
+            raise ValueError("Unexpected cached forecast origin")
         timestamp = datetime.fromisoformat(data["fetchedAt"])
         if timestamp.tzinfo is None or timestamp > now:
             raise ValueError("Invalid retrieval time")
