@@ -24,6 +24,8 @@ With the AWS SAM CLI and Make installed, build with `sam build --template-file i
 
 ## Cache and handoff
 
+[Open-Meteo](https://open-meteo.com/en/docs) reports the model grid centre, which can differ from the requested coordinates. The pilot rejects missing or nonnumeric coordinates and cells more than 15 km from the configured point. This is a routing sanity check, not a measure of forecast accuracy or farm coverage. A failed check preserves the previous snapshot. A cache with the wrong point or provider is discarded.
+
 One live record uses string partition key pk = live#ludhiana#forecast-v1. Never point a simulation at this table. A conditional update gives one caller a 60-second refresh lease and limits retries after errors. Simultaneous requests may see the previous snapshot or unavailable during a cold refresh. A late writer cannot displace a newer lease holder.
 
 The service validates hourly arrays, units, timestamps and values before replacing the snapshot. It reuses a successful response for up to 15 minutes, refreshing sooner if the next hour changes. Saved responses keep fetchedAt and drop elapsed hours. The last hour marks the end of usable coverage. During integration, only fresh results with a complete horizon may feed an independent watch. An official warning has its own validity.

@@ -46,6 +46,8 @@ def payload(now=START):
         (first + i * provider.HOUR).isoformat(timespec="minutes") for i in range(-1, 48)
     ]
     return {
+        "latitude": 30.896309,
+        "longitude": 75.83432,
         "timezone": "Asia/Kolkata",
         "utc_offset_seconds": 19800,
         "hourly_units": {
@@ -224,6 +226,39 @@ def test_gateway_malformed_response_does_not_return_503(table, monkeypatch):
 
 def test_corrupt_cache_during_outage(table):
     table.put_item(Item={**service.KEY, "snapshot": "{}"})
+    assert at(table, START, throttled) == service.unavailable()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"latitude": 27.18, "longitude": 78.01},
+        {"latitude": None},
+        {"longitude": float("nan")},
+        {"longitude": True},
+        {"latitude": "30.9010"},
+        {"latitude": 31.1},
+    ],
+)
+def test_wrong_point_cannot_replace_valid_weather(table, change):
+    old = at(table, START, payload)
+    later = START + timedelta(minutes=20)
+    result = at(table, later, lambda: {**payload(later), **change})
+    assert result == {**old, "hours": old["hours"][1:], "status": "saved"}
+    assert json.loads(table.get_item(Key=service.KEY)["Item"]["snapshot"]) == old
+
+
+def test_missing_coordinates_cold_start(table):
+    data = payload()
+    del data["latitude"]
+    assert at(table, START, lambda: data) == service.unavailable()
+
+
+@pytest.mark.parametrize("field", ["point", "source"])
+def test_unrelated_cache_is_not_relabelled(table, field):
+    old = at(table, START, payload)
+    old[field] = "wrong"
+    table.put_item(Item={**service.KEY, "snapshot": json.dumps(old)})
     assert at(table, START, throttled) == service.unavailable()
 
 
