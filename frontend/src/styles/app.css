@@ -667,3 +667,68 @@ dialog input {
   margin: 6px 0 16px;
   width: 100%;
 }
+.field,
+.low,
+.save {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.field {
+  background: #e8f3ed;
+  border-radius: 16px;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 14px 20px;
+  color: #134537;
+  flex-wrap: wrap;
+}
+.low svg {
+  color: #15775a;
+}
+.low strong,
+.low span {
+  display: block;
+}
+.low strong {
+  font-size: 17px;
+}
+.low span,
+.save span {
+  font-size: 13px;
+  color: #435e56;
+}
+.save {
+  flex-wrap: wrap;
+}
+.save button,
+.save a {
+  background: white;
+  border: 1px solid #c9dfd2;
+  color: #08694f;
+  min-height: 44px;
+  border-radius: 11px;
+  padding: 9px 15px;
+  font-size: 14px;
+}
+.save button:hover:not(:disabled),
+.save a:hover {
+  background: #f4faf7;
+}
+.save span {
+  max-width: 215px;
+}
+@media (max-width: 740px) {
+  .field {
+    padding: 15px;
+  }
+  .save,
+  .save span {
+    width: 100%;
+    max-width: none;
+  }
+  .save button,
+  .save a {
+    flex: 1;
+  }
+}

@@ -1,4 +1,4 @@
-import type { Lang } from "../text";
+import { labels, type Lang } from "../text";
 import transcripts from "../transcripts.json";
 export const scenarios = [
   "watch",
@@ -18,6 +18,7 @@ export type Hour = {
 };
 export type Bulletin = {
   status: string;
+  issuedAt?: string | null;
   validFrom?: string | null;
   source?: string | null;
   text?: string | null;
@@ -40,15 +41,18 @@ export type View = {
 export const demo = import.meta.env.VITE_MODE !== "live";
 export const bulletin =
   "https://mausam.imd.gov.in/responsive/agromet_adv_ser_district_current_lo.php";
+export const demoTime = Date.parse("2026-12-18T21:00:00+05:30");
 export function sample(scenario: Scenario, lang: Lang): View {
-  const base = Date.parse("2026-12-18T21:00:00+05:30");
+  const base = demoTime;
+  const t = labels(lang);
+  const outage = scenario === "warning" || scenario === "unavailable";
   const time = (n: number) => new Date(base + n * 3600000).toISOString();
   const degrees = [
     4, 3, 2, 1, 1, 2, 2, 3, 4, 6, 8, 10, 12, 13, 14, 15, 15, 14, 12, 10, 8, 7,
     6, 5,
   ];
   const hours = Array.from(
-    { length: scenario === "unavailable" ? 0 : scenario === "saved" ? 44 : 48 },
+    { length: outage ? 0 : scenario === "saved" ? 44 : 48 },
     (_, i) => {
       const temperatureC =
         degrees[i % 24] + (i >= 24 ? 2 : 0) + (scenario === "normal" ? 5 : 0);
@@ -63,19 +67,30 @@ export function sample(scenario: Scenario, lang: Lang): View {
   );
   const warning = ["warning", "upgrade"].includes(scenario);
   const notice = warning
-    ? { status: "current", validUntil: time(4) }
+    ? { status: "current", validUntil: time(4), issuer: t("testIssuer") }
     : { status: "unverified" };
   return {
     scenario,
-    stamp:
-      scenario === "unavailable"
-        ? undefined
-        : time(scenario === "saved" ? -4 : 0),
+    stamp: outage ? undefined : time(scenario === "saved" ? -4 : 0),
     hours,
     notice,
     disease: { status: "unverified" },
     end: warning || scenario === "watch" ? time(4) : undefined,
     voice: scenario === "watch" ? "/audio/" + lang + ".mp3" : undefined,
-    script: scenario === "watch" ? transcripts[lang] : undefined,
+    script:
+      scenario === "watch"
+        ? transcripts[lang]
+        : [
+            t("banner"),
+            t("ludhiana"),
+            t("potato"),
+            t(scenario),
+            warning ? t("testWarning") : t("noFrost"),
+            warning ? t("testIssuer") + " · 19/12/2026 01:00 IST." : "",
+            outage ? t("noData") : scenario === "saved" ? t("stale") : "",
+            t("noBlight"),
+          ]
+            .filter(Boolean)
+            .join(" "),
   };
 }
