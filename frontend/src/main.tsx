@@ -1,11 +1,12 @@
-import { date } from "./services/night";
+import { date, nightLow } from "./services/night";
 import { FieldCard } from "./components/FieldCard";
 import { useOutlook } from "./hooks/useOutlook";
 import { Subscribe } from "./components/Subscribe";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Shield,
+  ShieldCheck,
+  BookOpenText,
   Snowflake,
   MapPin,
   Sprout,
@@ -18,9 +19,6 @@ import {
   Leaf,
   Mail,
   X,
-  Wind,
-  Cloud,
-  Droplets,
   CircleAlert,
   Play,
   FlaskConical,
@@ -32,13 +30,16 @@ import { languages, labels, type Lang, type Label } from "./text";
 import {
   sample,
   demo,
+  demoTime,
   bulletin,
   scenarios,
   type View,
   type Scenario,
   type Bulletin,
 } from "./services/outlook";
-import { Night } from "./components/Night";
+import { Landscape, Reading } from "./components/Landscape";
+import { Graph } from "./components/Graph";
+import { Button } from "./components/ui/Button";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/dm-sans";
 import "./styles/app.css";
@@ -60,7 +61,7 @@ function Select({
 }) {
   return (
     <label className="picker">
-      <Icon size={18} />
+      {Icon !== ChevronDown && <Icon size={18} />}
       <select
         aria-label={title}
         value={value}
@@ -103,8 +104,9 @@ function Player({ view, t, lang }: { view: View; t: T; lang: Lang }) {
             onPause={() => set(false)}
             onError={() => fail(true)}
           />
-          <button
+          <Button
             className="listen"
+            data-playing={playing}
             onClick={async () => {
               const a = ref.current;
               if (!a) return;
@@ -136,158 +138,22 @@ function Player({ view, t, lang }: { view: View; t: T; lang: Lang }) {
               <Play size={16} fill="currentColor" />
             )}
             {t(playing ? "pause" : "play")}
-            <AudioLines size={20} />
-          </button>
+            <AudioLines size={21} />
+          </Button>
         </>
       )}
       {error && <span role="alert">{t("audioFail")}</span>}
       {demo && view.script && (
         <details>
-          <summary>{t("script")}</summary>
+          <summary>
+            <BookOpenText size={16} />
+            {t("script")}
+            <ChevronDown size={14} />
+          </summary>
           <p>{view.script}</p>
         </details>
       )}
     </div>
-  );
-}
-function Graph({ view, t, lang }: { view: View; t: T; lang: Lang }) {
-  const [period, setPeriod] = useState(12),
-    [index, setIndex] = useState(0);
-  const hours = view.hours.slice(0, period),
-    current = hours[index] ?? hours[0];
-  const temps = hours.map((h) => h.temperatureC);
-  const min = Math.min(...temps),
-    max = Math.max(...temps);
-  const points = hours.map((h, i) => [
-    24 + (552 * i) / Math.max(1, hours.length - 1),
-    110 - (73 * (h.temperatureC - min)) / Math.max(1, max - min),
-  ]);
-  const line = points.map(([x, y]) => x + "," + y).join(" ");
-  const focus = index < hours.length ? index : 0;
-  return (
-    <section className="panel chart">
-      <div className="top">
-        <h2>{t("temp")}</h2>
-        {view.hours.length > 0 && (
-          <div className="period">
-            {[
-              ...new Set(
-                [12, 24, 48].map((n) => Math.min(n, view.hours.length)),
-              ),
-            ].map((n) => (
-              <button
-                key={n}
-                aria-pressed={Math.min(period, view.hours.length) === n}
-                onClick={() => {
-                  setIndex(0);
-                  setPeriod(n);
-                }}
-              >
-                {Math.min(n, view.hours.length)}h
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      {current ? (
-        <>
-          <div className="graph">
-            <svg viewBox="0 0 600 150" aria-hidden="true">
-              <defs>
-                <linearGradient id="green" x2="0" y2="1">
-                  <stop stopColor="#46b79a" stopOpacity=".31" />
-                  <stop offset="1" stopColor="#46b79a" stopOpacity=".02" />
-                </linearGradient>
-              </defs>
-              {[42, 82, 122].map((y) => (
-                <path
-                  key={y}
-                  d={"M24 " + y + "h552"}
-                  stroke="#dae5e4"
-                  strokeDasharray="4 5"
-                />
-              ))}
-              <polygon
-                points={"24,128 " + line + " " + points.at(-1)![0] + ",128"}
-                fill="url(#green)"
-              />
-              <polyline
-                points={line}
-                stroke="#168268"
-                strokeWidth="3"
-                fill="none"
-                strokeLinejoin="round"
-              />
-              {points.map(([x, y], i) => {
-                const show =
-                  i % Math.ceil(hours.length / 6) === 0 || i === focus;
-                return (
-                  <g key={i}>
-                    {show && (
-                      <>
-                        <circle
-                          cx={x}
-                          cy={y}
-                          r={i === focus ? 6 : 4}
-                          fill={i === focus ? "#11745d" : "white"}
-                          stroke="#168268"
-                          strokeWidth="2"
-                        />
-                        {(i === focus ||
-                          Math.abs(focus - i) > hours.length / 18) && (
-                          <text x={x} y={y - 13} textAnchor="middle">
-                            {temps[i]}°
-                          </text>
-                        )}
-                      </>
-                    )}
-                    {i % Math.ceil(hours.length / 6) === 0 && (
-                      <text x={x} y={146} className="tick" textAnchor="middle">
-                        {date(hours[i].time, lang)}
-                      </text>
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
-            <input
-              aria-label={t("temp")}
-              aria-valuetext={
-                date(current.time, lang, true) +
-                " " +
-                current.temperatureC +
-                "°C"
-              }
-              type="range"
-              min="0"
-              max={hours.length - 1}
-              value={focus}
-              onChange={(e) => setIndex(+e.target.value)}
-            />
-          </div>
-          <div className="timestamp" aria-live="polite">
-            {date(current.time, lang, true)} IST · {current.temperatureC}°C
-          </div>
-          <div className="metrics">
-            {(
-              [
-                [Droplets, "humidity", current.humidityPct + "%"],
-                [Wind, "wind", current.windKmh + " km/h"],
-                [Cloud, "cloud", current.cloudPct + "%"],
-              ] as [LucideIcon, Label, string][]
-            ).map(([Icon, k, v]) => (
-              <div key={k}>
-                <Icon size={20} />
-                <span>{t(k)}</span>
-                <b>{v}</b>
-              </div>
-            ))}
-          </div>
-        </>
-      ) : (
-        <p>{t("noData")}</p>
-      )}
-    </section>
   );
 }
 function Sources({ view, t, lang }: { view: View; t: T; lang: Lang }) {
@@ -295,8 +161,8 @@ function Sources({ view, t, lang }: { view: View; t: T; lang: Lang }) {
     const Icon = disease ? Leaf : Snowflake;
     const current = info.status === "current";
     return (
-      <article>
-        <i>
+      <article className={current ? "current" : ""}>
+        <i className={disease ? "leaf" : ""}>
           <Icon size={20} />
         </i>
         <div>
@@ -310,7 +176,8 @@ function Sources({ view, t, lang }: { view: View; t: T; lang: Lang }) {
           </p>
           {current && info.validUntil && (
             <small>
-              {info.issuer} {date(info.validUntil, lang, true)} IST
+              {info.issuer} · {t("until")} {date(info.validUntil, lang, true)}{" "}
+              IST
             </small>
           )}
           {info.source?.startsWith("https://mausam.imd.gov.in/") && (
@@ -324,7 +191,10 @@ function Sources({ view, t, lang }: { view: View; t: T; lang: Lang }) {
   }
   return (
     <section className="panel sources">
-      <h2>{t("checks")}</h2>
+      <h2>
+        <ShieldCheck />
+        {t("checks")}
+      </h2>
       {item(view.notice, false)}
       {item(view.disease, true)}
       <a className="link" target="_blank" href={bulletin} rel="noreferrer">
@@ -335,6 +205,56 @@ function Sources({ view, t, lang }: { view: View; t: T; lang: Lang }) {
   );
 }
 function Dashboard({ view, t, lang }: { view: View; t: T; lang: Lang }) {
+  const low = nightLow(view.hours, demo ? demoTime : Date.now());
+  const lowIndex = low ? view.hours.indexOf(low) : 0;
+  const [period, setPeriod] = useState(lowIndex < 12 ? 12 : 24);
+  const [index, select] = useState(lowIndex);
+  const [running, play] = useState(false);
+  const hero = useRef<HTMLElement>(null);
+  const last = Math.min(view.hours.length, period) - 1;
+  useEffect(() => {
+    if (!running) return;
+    if (index === last) {
+      play(false);
+      return;
+    }
+    const timer = window.setTimeout(() => select(index + 1), 1050);
+    const stop = () => {
+      if (document.hidden) play(false);
+    };
+    document.addEventListener("visibilitychange", stop);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", stop);
+    };
+  }, [running, index, last]);
+  function toggle() {
+    // On short screens keep both the field and time controls in view.
+    if (!running && hero.current && innerHeight > 500) {
+      const edge = hero.current.getBoundingClientRect().bottom;
+      const offset = Math.min(
+        innerHeight - 350,
+        Math.max(210, innerHeight * 0.48),
+      );
+      if (edge < 170 || edge > innerHeight - 295)
+        window.scrollBy({
+          top: edge - offset,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+        });
+    }
+    if (index === last) select(0);
+    play(!running);
+  }
+  function pick(i: number) {
+    play(false);
+    select(i);
+  }
+  function reset() {
+    if (lowIndex >= period) setPeriod(24);
+    pick(lowIndex);
+  }
   const key = view.scenario,
     warning = key === "warning" || key === "upgrade";
   const Icon = warning
@@ -355,31 +275,46 @@ function Dashboard({ view, t, lang }: { view: View; t: T; lang: Lang }) {
           : "noFrost";
   return (
     <>
-      <section className="hero">
-        <Night />
+      <section className="hero" ref={hero} data-scenario={key}>
+        <Landscape hour={view.hours[index]} />
         <div className="heroText">
           <div className="kicker">
-            <Icon size={16} />
-            {key === "saved"
-              ? t("saved")
-              : key === "unavailable"
-                ? t("unavailable")
-                : t("tonight")}
-            {view.end &&
-              " · " +
-                (lang === "en-IN" ? "Until " : "") +
-                date(view.end, lang, true) +
-                " IST" +
-                (lang === "en-IN" ? "" : " " + t("until"))}
+            <span>
+              <Icon size={17} />
+              {t("tonight")}
+            </span>
+            {view.end && (
+              <time dateTime={view.end}>
+                {(lang === "en-IN" ? t("until") + " " : "") +
+                  date(view.end, lang, true) +
+                  " IST" +
+                  (lang === "en-IN" ? "" : " " + t("until"))}
+              </time>
+            )}
           </div>
           <h1>{t(key)}</h1>
           <p>{demo ? t(description) : view.script}</p>
-          {!readOnly && <Player view={view} t={t} lang={lang} />}
+          <div className="actions">
+            {!readOnly && <Player view={view} t={t} lang={lang} />}
+            <FieldCard view={view} lang={lang} />
+          </div>
         </div>
+        <Reading low={low} hour={view.hours[index]} lang={lang} reset={reset} />
       </section>
-      <FieldCard view={view} lang={lang} />
       <div className="grid">
-        <Graph view={view} lang={lang} t={t} />
+        <Graph
+          all={view.hours}
+          period={period}
+          index={index}
+          select={pick}
+          running={running}
+          toggle={toggle}
+          choosePeriod={(n) => {
+            setPeriod(n);
+            pick(0);
+          }}
+          lang={lang}
+        />
         <Sources view={view} lang={lang} t={t} />
       </div>
       <footer>
@@ -416,11 +351,8 @@ function App() {
       <header>
         <div className="wrap bar">
           <div className="brand">
-            <span>
-              <Shield />
-              <Snowflake />
-            </span>
-            FrostShield<b>Kisan</b>
+            <img src="/shield.svg" width="38" height="41" alt="" />
+            FrostShield <b>Kisan</b>
           </div>
           <div className="language">
             {languages.map((l, i) => (
@@ -435,7 +367,8 @@ function App() {
             ))}
           </div>
           {!readOnly && (
-            <button
+            <Button
+              variant="outline"
               className="alerts"
               disabled={!supported || !view}
               onClick={() => {
@@ -446,7 +379,7 @@ function App() {
             >
               <Bell size={17} />
               <span>{t("email")}</span>
-            </button>
+            </Button>
           )}
         </div>
       </header>
@@ -467,18 +400,21 @@ function App() {
             options={["potato", "wheat"]}
           />
           {demo && (
-            <div className="simulation">
-              <span>
-                <FlaskConical size={15} />
-                {t("demo")}
-              </span>
-              <Select
-                title={t("scenario")}
-                icon={ChevronDown}
-                value={scenario}
-                set={(x) => choose(x as Scenario)}
-                options={[...scenarios]}
-              />
+            <div className="previewTools">
+              <span className="disclaimer">{t("banner")}</span>
+              <div className="simulation">
+                <span>
+                  <FlaskConical size={15} />
+                  {t("demo")}
+                </span>
+                <Select
+                  title={t("scenario")}
+                  icon={ChevronDown}
+                  value={scenario}
+                  set={(x) => choose(x as Scenario)}
+                  options={[...scenarios]}
+                />
+              </div>
             </div>
           )}
         </div>
@@ -486,12 +422,6 @@ function App() {
           <div className="banner">
             <Info size={14} />
             {t("textOnly")} · {t("source")} · Open-Meteo
-          </div>
-        )}
-        {demo && (
-          <div className="banner">
-            <Info size={14} />
-            {t("banner")}
           </div>
         )}
         {supported ? (
@@ -507,9 +437,7 @@ function App() {
               {remote.failed ? (
                 <>
                   <p>{t("failure")}</p>
-                  <button className="alerts" onClick={remote.reload}>
-                    {t("retry")}
-                  </button>
+                  <Button onClick={remote.reload}>{t("retry")}</Button>
                 </>
               ) : (
                 t("loading")
@@ -521,7 +449,8 @@ function App() {
             <Sprout />
             <h1>{t("unsupported")}</h1>
             <p>{t("only")}</p>
-            <button
+            <Button
+              variant="outline"
               className="alerts"
               onClick={() => {
                 location("ludhiana");
@@ -529,7 +458,7 @@ function App() {
               }}
             >
               {t("reset")}
-            </button>
+            </Button>
           </section>
         )}
       </main>

@@ -1,6 +1,6 @@
 # Taking an outlook to the field
 
-Choose **Save for offline** while connected. Once the app confirms the save, open the saved card or reopen the same site in the same browser without a connection. The next save replaces the single local copy. Remove it with **Remove copy**. Private browsing and device storage limits can prevent saving.
+Choose **Save for offline** while connected. Once the app confirms the save, open the saved card or reopen the same site in the same browser without a connection. The next save replaces the single local copy. Remove it with **Remove copy**. Private browsing and device storage limits can prevent saving. A small illustration is embedded if available. Missing artwork never blocks access to the text.
 
 The coldest hour is the first minimum among available future hours from 18:00 up to 06:00 IST. Before dawn, the window starts the preceding evening. The display uses the forecast point air temperature and never derives a frost warning from it.
 

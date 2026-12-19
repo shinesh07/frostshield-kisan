@@ -8,9 +8,11 @@ A potato grower in Ludhiana needs to know whether a cold night has prompted an o
 
 ## Try the combined review branch
 
-The Amplify link above serves the earlier simulation. This branch adds [Save for offline](frontend/OFFLINE.md) and a connected, read-only preview. To show the offline flow, run the simulation below, save the watch, disconnect in Chrome and reload. The mock watch includes English, Hindi and Telugu recordings. Reconnect to check for changes. The lowest remaining hourly air temperature between 18:00 and 06:00 IST is a forecast summary. It never triggers a frost warning.
+The Amplify link above serves the earlier simulation. Press **Time-lapse** in the temperature panel to follow the field from night through dawn. Tap or drag on the curve to pause and inspect a specific hour. The circular arrow beside the temperature returns to the overnight low. The illustration changes with the selected hour in IST. Official notices retain their own validity.
 
-For a real forecast, start in the repository root with Python 3.13 and Node 22.23 or compatible.
+This branch adds [Save for offline](frontend/OFFLINE.md) and a connected, read-only preview. To show the offline flow, run the simulation below, save the watch, disconnect in Chrome and reload. The mock watch includes English, Hindi and Telugu recordings. Reconnect to check for changes. The lowest remaining hourly air temperature between 18:00 and 06:00 IST is a forecast summary. It never triggers a frost warning.
+
+For a real forecast, start in the repository root with Python 3.13 and Node 22.22.3 or compatible.
 
 ```sh
 npm ci --prefix frontend
@@ -34,7 +36,7 @@ The example starts at 21:00 IST on 18 December 2026. All plotted data and warnin
 
 ## Run the simulation locally
 
-Use Node 22.23 or compatible and npm. No AWS credentials are required for the simulation.
+Use Node 22.22.3 or compatible and npm. No AWS credentials are required for the simulation.
 
 ```sh
 cd frontend
@@ -64,4 +66,4 @@ The public simulation uses bundled data and recorded MP3s. The AWS weather endpo
 
 Member 1 owns weather and AWS integration. Member 2 owns verified advisories, speech and delivery. Member 3 owns the interface, browser tests and presentation. Review farmer-ui, app-integration and demo-docs in that order. Keep test resources separate from live subscriptions. Retest the merged revision before submission.
 
-See [sources and credits](docs/research/sources.md), [mobile screen](docs/screenshots/phone.png) and [English captions](docs/demo.srt).
+See [sources and credits](docs/research/sources.md), [mobile screen](docs/screenshots/phone.png), [saved card](docs/screenshots/offline.png) and [English captions](docs/demo.srt).
