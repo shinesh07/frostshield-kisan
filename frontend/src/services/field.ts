@@ -24,11 +24,11 @@ export async function savedCardFor(view: View, signal: AbortSignal) {
   if (sameCard) return h.get("X-Field-Audio") === "true";
 }
 
-async function recording(lang: Lang, signal: AbortSignal) {
-  const response = await fetch("/audio/" + lang + ".mp3", { signal });
+async function inlineAsset(path: string, type: string, signal: AbortSignal) {
+  const response = await fetch(path, { signal });
   const blob = await response.blob();
-  if (!response.ok || blob.type !== "audio/mpeg" || !blob.size)
-    throw Error("Missing sample recording");
+  if (!response.ok || blob.type !== type || !blob.size)
+    throw Error("Missing offline asset");
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -48,6 +48,12 @@ export async function saveFieldCard(
   const expiry = demo ? null : view.refresh;
   if (!demo && (!expiry || expiry <= at)) throw Error("Expired card");
   const tabs = demo ? languages : [lang];
+  // The illustration is optional. A slow media request must not hold up the copy.
+  const scene = inlineAsset(
+    "/landscape/night-sm.webp",
+    "image/webp",
+    AbortSignal.any([signal, AbortSignal.timeout(1200)]),
+  ).catch(() => null);
   const pages = await Promise.all(
     tabs.map(async (language) => {
       const t = labels(language);
@@ -55,7 +61,11 @@ export async function saveFieldCard(
       const format = (time: string) => date(time, language, true) + " IST";
       const voice =
         demo && view.scenario === "watch"
-          ? await recording(language, signal).catch(() => null)
+          ? await inlineAsset(
+              "/audio/" + language + ".mp3",
+              "audio/mpeg",
+              signal,
+            ).catch(() => null)
           : null;
       return {
         lang: language,
@@ -92,6 +102,7 @@ export async function saveFieldCard(
   const payload = JSON.stringify({
     lang,
     pages,
+    scene: await scene,
     at,
     expiry,
     cacheName,
