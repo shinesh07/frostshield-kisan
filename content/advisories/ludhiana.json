@@ -9,6 +9,9 @@
     "issuedAt": null,
     "validFrom": null,
     "validUntil": null,
-    "reviewed": false
+    "reviewed": false,
+    "districtSource": "https://imdagrimet.gov.in/Services/DistrictBulletin.php?state=Punjab&district=Ludhiana&language=English#page=2",
+    "checkedOn": "2026-12-19",
+    "reviewNotes": "Preventive potato guidance only. No exact issue time or crop-specific validity window stated. Frost advice applies to sugarcane."
   }
 ]

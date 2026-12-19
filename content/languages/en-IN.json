@@ -15,5 +15,6 @@
   "reason": "Simulated cold night",
   "issuer": "Fictional test issuer",
   "subject": "Potato alert",
-  "label": "TEST"
+  "label": "TEST",
+  "testWarning": "Simulated official frost warning. Check the district bulletin for current guidance."
 }
