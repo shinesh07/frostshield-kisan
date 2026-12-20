@@ -1,6 +1,6 @@
 # Member 2 handoff
 
-These Python modules evaluate a Ludhiana potato card, generate speech and handle email. The [combined preview](../../README.md#try-the-combined-review-branch) connects the advisory read only. Member 1 coordinates private delivery routes, secrets, storage and the scheduled job. They remain separate from the public simulation.
+These Python modules evaluate a Ludhiana potato card, generate speech and handle email. The [combined preview](../../README.md#local-connected-preview) connects the advisory read only. Member 1 coordinates private delivery routes, secrets, storage and the scheduled job. They remain separate from the public simulation.
 
 ## Run locally
 

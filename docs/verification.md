@@ -1,12 +1,16 @@
 # Verification record
 
+## Amplify release · 20 December 2026
+
+Deployment 2 published the simulation from ca3d196 after PR #10 merged. Chrome exercised time-lapse, saved a card, disconnected, reloaded and played all three recordings offline. After reconnecting, the browser displayed the simulated warning and email preview. No API requests or form submissions were observed. API Gateway reported the default endpoint disabled before and after deployment.
+
 ## Pilot integration · 20 December 2026
 
 The combined revision passed 117 Python tests and 16 Chrome tests, both frontend builds, CloudFormation lint and a local SAM build. The translated template contained all three GET routes and disabled the default execute-api endpoint. No stack update was performed.
 
 - **Location** · The 15 km guard accepts a synthetic point at 14.99 km and rejects one at 15.01 km. It catches gross routing errors such as Agra. It cannot verify field-level conditions. The new cache key prevents unverified v1 data from being reused during an outage.
 - **Connected preview** · Open-Meteo supplied 48 hours with a shared fetch time of 09:00:25 IST across English, Hindi and Telugu. The saved Telugu text matched after an offline reload. The local handler used an emulated DynamoDB table.
-- **Recording** · The December 18 recording and captions show the hosted simulation. Use the local build for the new interface, time-lapse and offline demo. CloudWatch and DynamoDB measurements below came from the earlier AWS test.
+- **Recording** · The [English captions](demo.srt) accompany the updated walkthrough with captures from the hosted simulation, time-lapse and offline playback. CloudWatch and DynamoDB measurements below came from the earlier AWS test.
 
 
 ## Field interface · 19 December 2026
@@ -19,7 +23,7 @@ The local server now handles idle browser connections independently. The previou
 
 ## Combined review · 19 December 2026
 
-The combined checkout passed 114 Python tests, 12 Chrome tests, the frontend production build and CloudFormation lint. The Lambda Makefile package was checked with an isolated content root. The connected local preview returned a fresh 48-hour Open-Meteo forecast with the same retrieval timestamp in English, Hindi and Telugu. With network access disabled, the saved Telugu text matched the last response. [Reproduce the connected check](../README.md#try-the-combined-review-branch).
+The combined checkout passed 114 Python tests, 12 Chrome tests, the frontend production build and CloudFormation lint. The Lambda Makefile package was checked with an isolated content root. The connected local preview returned a fresh 48-hour Open-Meteo forecast with the same retrieval timestamp in English, Hindi and Telugu. With network access disabled, the saved Telugu text matched the last response. [Reproduce the connected check](../README.md#local-connected-preview).
 
 This run used local DynamoDB emulation. It did not deploy infrastructure or test live speech or email delivery. The offline audio demonstration uses prerecorded simulation clips. For the final recording, show actual AWS usage separately as required by the [Winter Hacks rules](https://www.wemakedevs.org/aws/winter/rules).
 
