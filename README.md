@@ -55,6 +55,10 @@ npm test
 
 Deploy only the **contents** of frontend/dist to a manual Amplify hosting branch. The public demo uses VITE_MODE=demo, which is also the default. Never put a credential in a VITE variable or in public assets.
 
+## Frontend credits
+
+[Third-party notices](frontend/public/ui-credits.txt) ship with the [hosted demo](https://demo.d3bdd5zol5ixd0.amplifyapp.com/ui-credits.txt). After changing frontend dependencies, run `npm ci` and `npm run credits` in `frontend`. Review the changes and commit the updated notices. The production build checks for stale credits.
+
 ## Integration boundary
 
 The public simulation uses bundled data and recorded MP3s. The AWS weather endpoint is disabled. The combined server changes have only been tested locally. The regular browser test suite uses contract examples.
