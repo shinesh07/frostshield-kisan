@@ -10,6 +10,6 @@ The advisory module checks district, crop and validity. Amazon Polly generated E
 
 ## Limits and next steps
 
-The pilot covers one district and one crop. The public API is disabled. The combined review branch adds time-lapse playback and an expiring offline card. Its read-only client has been tested locally with real weather and an emulated cache. Cloud integration, user testing, language review and regional validation remain. Independent frost watches are simulated. No claim is made about crop losses prevented.
+The pilot covers one district and one crop. The public API is disabled. The hosted simulation includes time-lapse playback and an offline card with trilingual recordings. A separate read-only client has been tested locally with real weather and an emulated cache. Cloud integration, user testing, language review and regional validation remain. Independent frost watches are simulated. No claim is made about crop losses prevented.
 
-OpenAI image generation supplied three illustrative farm scenes for the review branch. OpenAI Codex assisted with research, implementation, testing, deployment and presentation. [Sources and attribution](research/sources.md) · [Architecture](architecture/pilot.svg) · [Verification](verification.md)
+OpenAI image generation supplied three illustrative farm scenes for the forecast time-lapse. OpenAI Codex assisted with research, implementation, testing, deployment and presentation. [Sources and attribution](research/sources.md) · [Architecture](architecture/pilot.svg) · [Verification](verification.md)
