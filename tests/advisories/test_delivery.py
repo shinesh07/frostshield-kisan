@@ -416,6 +416,16 @@ def test_subject_distinguishes_upgrade_and_matches_language(language):
     assert titles["warning"] == titles["upgrade"] != titles["watch"]
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_regional_subject_keeps_the_test_marker(language):
+    card = build_card("kurnool", "groundnut", language, NO_WEATHER, now=NOW)
+    live_subject, _ = message(card, None)
+    subject, _ = message({**card, "mode": "test"}, None)
+    assert subject.startswith("[TEST")
+    assert subject.endswith(live_subject)
+    assert len(subject) < 100 and subject.isprintable()
+
+
 def test_saved_weather_does_not_change_valid_official_signal():
     row = {
         "kind": "officialWarning",

@@ -39,13 +39,13 @@ def message(card, base_url):
         title = "watchSubject"
     elif card["lateBlightAdvisory"]["status"] == "current":
         title = "blightSubject"
-    subject = prefix + "FrostShield · " + labels[title]
+    subject = "FrostShield · " + labels[title]
     if (card["district"], card["crop"]) != ("ludhiana", "potato"):
         i = LANGUAGES.index(card["language"])
         subject = f"FrostShield · {DISTRICTS[card['district']]['name'][i]} · {CROPS[card['crop']][i]}"
     lines = [card["displayText"]]
     if card["mode"] == "test":
-        return subject, lines[0]
+        return prefix + subject, lines[0]
     for k in KINDS:
         if card[k]["status"] == "current":
             lines.append(card[k]["source"])
