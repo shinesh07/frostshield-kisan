@@ -248,16 +248,22 @@ def test_wrong_point_cannot_replace_valid_weather(table, change):
     assert json.loads(table.get_item(Key=service.KEY)["Item"]["snapshot"]) == old
 
 
-@pytest.mark.parametrize("distance_km,expected", [(14.99, "fresh"), (15.01, "unavailable")])
+@pytest.mark.parametrize(
+    "distance_km,expected", [(14.99, "fresh"), (15.01, "unavailable")]
+)
 def test_pilot_grid_boundary(table, distance_km, expected):
     data = payload()
-    data.update(latitude=provider.LATITUDE + distance_km / 111.2, longitude=provider.LONGITUDE)
+    data.update(
+        latitude=provider.LATITUDE + distance_km / 111.2, longitude=provider.LONGITUDE
+    )
     assert at(table, START, lambda: data)["status"] == expected
 
 
 def test_pre_validation_snapshot_is_never_reused(table):
     old = provider.normalize(payload(), START)
-    table.put_item(Item={"pk": "live#ludhiana#forecast-v1", "snapshot": json.dumps(old)})
+    table.put_item(
+        Item={"pk": "live#ludhiana#forecast-v1", "snapshot": json.dumps(old)}
+    )
     assert at(table, START, throttled) == service.unavailable()
     later = START + timedelta(minutes=2)
     assert at(table, later, lambda: payload(later))["status"] == "fresh"
@@ -371,3 +377,70 @@ def test_warning_survives_storage_failure(monkeypatch, tmp_path):
     assert code == 200 and card["forecast"]["status"] == "unavailable"
     assert card["officialWarning"]["status"] == "current"
     assert "Test" in card["displayText"]
+
+
+def test_live_confirmation_limits(table, monkeypatch):
+    from unittest.mock import Mock
+
+    from api import live
+
+    monkeypatch.setenv("LIMIT_TABLE", "Weather")
+    monkeypatch.setenv("WEB_ORIGIN", "https://demo.example")
+    for key in ("EN", "HI", "TE"):
+        monkeypatch.setenv("TOPIC_" + key, key)
+    sns = Mock()
+    monkeypatch.setattr(live.boto3, "client", lambda *a, **kw: sns)
+    data = {
+        "email": "pilot@example.org",
+        "language": "hi-IN",
+        "district": "ludhiana",
+        "crop": "potato",
+    }
+    event = {
+        "headers": {
+            "content-type": "application/json",
+            "origin": "https://demo.example",
+        },
+        "requestContext": {
+            "http": {
+                "method": "POST",
+                "path": "/api/subscribe",
+                "sourceIp": "192.0.2.2",
+            }
+        },
+        "body": json.dumps(data),
+    }
+    assert live.handler({**event, "headers": {}}, None)["statusCode"] == 403
+    assert (
+        live.handler({**event, "body": json.dumps({**data, "crop": "wheat"})}, None)[
+            "statusCode"
+        ]
+        == 400
+    )
+    assert live.handler(event, None)["statusCode"] == 202
+    assert live.handler(event, None)["statusCode"] == 429
+    sns.subscribe.assert_called_once_with(
+        TopicArn="HI", Protocol="email", Endpoint=data["email"]
+    )
+    assert data["email"] not in str(table.scan()["Items"])
+
+
+def test_live_audio_scope_and_quota(table, monkeypatch):
+    from api import live
+
+    monkeypatch.setenv("LIMIT_TABLE", "Weather")
+    now = datetime.now(provider.IST)
+    assert live.allowance("voice", 1, now)
+    assert not live.allowance("voice", 1, now)
+    assert live.allowance("voice", 1, now + timedelta(days=1))
+    query = {"language": "te-IN", "cardId": "invalid"}
+    event = {
+        "requestContext": {"http": {"method": "GET", "path": "/api/audio"}},
+        "queryStringParameters": query,
+    }
+    assert live.handler(event, None)["statusCode"] == 404
+    monkeypatch.setattr(live, "render", lambda card, now: card["audio"])
+    query["cardId"] = live.current("te-IN", now)["cardId"]
+    assert live.handler(event, None)["statusCode"] == 200
+    query["language"] = "en-IN"
+    assert live.handler(event, None)["statusCode"] == 404

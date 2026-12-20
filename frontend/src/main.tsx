@@ -30,6 +30,7 @@ import { languages, labels, type Lang, type Label } from "./text";
 import {
   sample,
   demo,
+  liveBuild,
   demoTime,
   bulletin,
   scenarios,
@@ -80,14 +81,43 @@ function Select({
 }
 function Player({ view, t, lang }: { view: View; t: T; lang: Lang }) {
   const ref = useRef<HTMLAudioElement>(null);
+  const utterance = useRef<SpeechSynthesisUtterance | null>(null);
+  const busy = useRef(false);
+  function stopSpeech() {
+    if (utterance.current) {
+      utterance.current = null;
+      window.speechSynthesis.cancel();
+    }
+  }
+  function speakOnDevice() {
+    if (demo || !view.script || !window.speechSynthesis) return fail(true);
+    const voice = window.speechSynthesis
+      .getVoices()
+      .find((v) => v.lang.split(/[-_]/)[0] === lang.split("-")[0]);
+    if (!voice) return fail(true);
+    const phrase = new SpeechSynthesisUtterance(view.script);
+    phrase.lang = lang;
+    phrase.voice = voice;
+    utterance.current = phrase;
+    phrase.onend = phrase.onerror = (event: SpeechSynthesisEvent) => {
+      if (utterance.current !== phrase) return;
+      utterance.current = null;
+      set(false);
+      fail(event.type === "error");
+    };
+    set(true);
+    window.speechSynthesis.speak(phrase);
+  }
   const ctrl = useRef(new AbortController());
   const [playing, set] = useState(false),
     [error, fail] = useState(false);
   useEffect(() => {
+    if (!demo) window.speechSynthesis?.getVoices();
     const a = ref.current;
     const request = ctrl.current;
     return () => {
       request.abort();
+      stopSpeech();
       a?.pause();
       a?.removeAttribute("src");
       a?.load();
@@ -110,11 +140,17 @@ function Player({ view, t, lang }: { view: View; t: T; lang: Lang }) {
             data-playing={playing}
             onClick={async () => {
               const a = ref.current;
-              if (!a) return;
-              if (playing) a.pause();
-              else
+              if (!a || busy.current) return;
+              if (playing) {
+                stopSpeech();
+                a.pause();
+                set(false);
+              } else
                 try {
+                  busy.current = true;
                   fail(false);
+                  if (!demo && import.meta.env.VITE_DEVICE_ONLY === "true")
+                    return speakOnDevice();
                   if (
                     view.cardId &&
                     (!view.voice ||
@@ -129,7 +165,9 @@ function Player({ view, t, lang }: { view: View; t: T; lang: Lang }) {
                   }
                   await a.play();
                 } catch {
-                  fail(true);
+                  if (!ctrl.current.signal.aborted) speakOnDevice();
+                } finally {
+                  busy.current = false;
                 }
             }}
           >
@@ -370,21 +408,22 @@ function App() {
               </button>
             ))}
           </div>
-          {!readOnly && (
-            <Button
-              variant="outline"
-              className="alerts"
-              disabled={!supported || !view}
-              onClick={() => {
-                open(true);
-                dialog.current?.showModal();
-              }}
-              aria-label={t("email")}
-            >
-              <Bell size={17} />
-              <span>{t("email")}</span>
-            </Button>
-          )}
+          {!readOnly &&
+            (demo || import.meta.env.VITE_DEVICE_ONLY !== "true") && (
+              <Button
+                variant="outline"
+                className="alerts"
+                disabled={!supported || !view}
+                onClick={() => {
+                  open(true);
+                  dialog.current?.showModal();
+                }}
+                aria-label={t("email")}
+              >
+                <Bell size={17} />
+                <span>{t("email")}</span>
+              </Button>
+            )}
         </div>
       </header>
       <main className="wrap">
@@ -422,6 +461,15 @@ function App() {
             </div>
           )}
         </div>
+        {liveBuild && (
+          <div className="banner mode-switch">
+            <strong>{t(demo ? "demo" : "liveMode")}</strong>
+            {!demo && <span>{t("pilotLimits")}</span>}
+            <a href={demo ? "/" : "/?mode=demo"}>
+              {t(demo ? "liveMode" : "trySample")}
+            </a>
+          </div>
+        )}
         {readOnly && (
           <div className="banner">
             <Info size={14} />

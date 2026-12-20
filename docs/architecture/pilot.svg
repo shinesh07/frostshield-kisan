@@ -5,16 +5,16 @@
 <style>text{font:22px Arial,sans-serif;fill:#132f31;text-anchor:middle}.h{font-weight:bold}.s{font-size:18px;fill:#425f61}.tag{font-weight:bold;font-size:17px;letter-spacing:1px;fill:#10674e}rect{fill:white;stroke:#bcdad0;rx:15}.edge{fill:none;stroke:#177461;stroke-width:3;marker-end:url(#arrow)}</style></defs>
 <rect width="1240" height="530" style="fill:#f2f8f6;stroke:none"/>
 <g transform="translate(0,15)">
-<text class="tag" x="117" y="58">PUBLIC</text><text x="117" y="87" class="s">Simulation</text>
-<rect x="235" y="10" width="256" height="100"/><text class="h" x="363" y="53">Sample cards</text><text class="s" x="363" y="81">3 recorded languages</text>
+<text class="tag" x="117" y="58">PUBLIC</text><text x="117" y="87" class="s">Two modes</text>
+<rect x="235" y="10" width="256" height="100"/><text class="h" x="363" y="53">React app</text><text class="s" x="363" y="81">3 languages</text>
 <path class="edge" d="M491 60h75"/>
 <rect x="570" y="10" width="256" height="100"/><text class="h" x="698" y="53">AWS Amplify</text><text class="s" x="698" y="81">React static build</text>
 <path class="edge" d="M826 60h75"/>
-<rect x="905" y="10" width="296" height="100"/><text class="h" x="1053" y="53">Farmer’s browser</text><text class="s" x="1053" y="81">No live API calls</text>
+<rect x="905" y="10" width="296" height="100"/><text class="h" x="1053" y="53">Farmer’s browser</text><text class="s" x="1053" y="81">Live or sample data</text>
 </g>
 <g transform="translate(0,162)">
-<text class="tag" x="117" y="54">WEATHER</text><text x="117" y="83" class="s">Endpoint off</text>
-<rect x="235" y="6" width="256" height="100"/><text class="h" x="363" y="50">API Gateway</text><text class="s" x="363" y="78">Previous test run</text>
+<text class="tag" x="117" y="54">WEATHER</text><text x="117" y="83" class="s">Live pilot</text>
+<rect x="235" y="6" width="256" height="100"/><text class="h" x="363" y="50">API Gateway</text><text class="s" x="363" y="78">Read requests</text>
 <path class="edge" d="M491 56h75"/>
 <rect x="570" y="6" width="256" height="100"/><text class="h" x="698" y="50">Lambda</text><text class="s" x="698" y="78">Open-Meteo forecast</text>
 <path class="edge" d="M826 56h75"/>
@@ -22,12 +22,12 @@
 <text x="698" y="137" class="s">CloudWatch records each Lambda run</text>
 </g>
 <g transform="translate(0,325)">
-<text class="tag" x="117" y="81">DELIVERY</text><text x="117" y="110" class="s">Private tests</text>
+<text class="tag" x="117" y="81">DELIVERY</text><text x="117" y="110" class="s">On demand / SNS</text>
 <rect x="235" y="43" width="256" height="100"/><text class="h" x="363" y="86">Advisory module</text><text class="s" x="363" y="114">IMD source checks</text>
 <path class="edge" d="M491 93H530V45H566"/><path class="edge" d="M530 93V142H566"/>
 <rect x="570" y="5" width="256" height="80"/><text class="h" x="698" y="52">Polly / Sarvam</text>
 <rect x="570" y="102" width="256" height="80"/><text class="h" x="698" y="149">Amazon SNS</text>
 <path class="edge" d="M826 45h75"/><path class="edge" d="M826 142h75"/>
-<rect x="905" y="5" width="296" height="80"/><text class="h" x="1053" y="39">MP3 playback</text><text class="s" x="1053" y="65">S3 tested with Polly</text>
-<rect x="905" y="102" width="296" height="80"/><text class="h" x="1053" y="149">Confirmed test inbox</text>
+<rect x="905" y="5" width="296" height="80"/><text class="h" x="1053" y="39">MP3 playback</text><text class="s" x="1053" y="65">Private S3 links</text>
+<rect x="905" y="102" width="296" height="80"/><text class="h" x="1053" y="149">Confirmed inboxes</text>
 </g></svg>

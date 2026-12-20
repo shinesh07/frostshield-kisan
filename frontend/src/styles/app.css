@@ -1428,3 +1428,13 @@ dialog [role="alert"] {
     scroll-behavior: auto !important;
   }
 }
+
+.mode-switch {
+  flex-wrap: wrap;
+}
+.mode-switch a {
+  color: #065b49;
+  font-weight: 700;
+  text-decoration: underline;
+  margin-left: auto;
+}

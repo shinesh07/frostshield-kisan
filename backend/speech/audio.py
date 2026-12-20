@@ -66,6 +66,8 @@ def playback(
     bucket,
     polly,
     sarvam_key=None,
+    load_key=None,
+    permit=None,
     clock=lambda: datetime.now(UTC),
 ):
     """Resolve a stored card, clip the signed link lifetime to its earliest expiry."""
@@ -86,6 +88,10 @@ def playback(
         except ClientError as exc:
             if exc.response["Error"]["Code"] not in ("404", "NotFound", "NoSuchKey"):
                 raise
+            if permit is not None and not permit():
+                return NO_AUDIO.copy()
+            if language == "te-IN" and load_key is not None:
+                sarvam_key = load_key()
             data = synthesize(card, polly, sarvam_key)
             if not isinstance(data, bytes) or not (
                 data.startswith(b"ID3")

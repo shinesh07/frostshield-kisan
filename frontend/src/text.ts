@@ -1,6 +1,13 @@
 export const languages = ["en-IN", "hi-IN", "te-IN"] as const;
 export type Lang = (typeof languages)[number];
 const copy = {
+  liveMode: ["Live weather", "वर्तमान मौसम", "ప్రస్తుత వాతావరణం"],
+  trySample: ["Explore simulation", "उदाहरण देखें", "నమూనా చూడండి"],
+  pilotLimits: [
+    "Pilot · Manually reviewed notices only. Check IMD for current warnings.",
+    "पायलट · सिर्फ़ जाँचे हुए बुलेटिन। ताज़ा चेतावनी के लिए IMD देखें।",
+    "పైలట్ · సమీక్షించిన సూచనలు మాత్రమే. తాజా హెచ్చరికల కోసం IMD చూడండి.",
+  ],
   disconnected: ["Offline", "ऑफ़लाइन", "ఆఫ్‌లైన్"],
   savedWarning: [
     "Saved information. Reconnect to check for updates.",
@@ -154,9 +161,9 @@ const copy = {
     "సభ్యత్వాన్ని నిర్ధారించడానికి ఈమెయిల్ చూడండి.",
   ],
   help: [
-    "Confirm by email. Unsubscribe using the link in any alert.",
-    "ईमेल से पुष्टि करें। किसी भी सूचना में दिए लिंक से सदस्यता छोड़ें।",
-    "ఈమెయిల్ ద్వారా నిర్ధారించండి. ఏ హెచ్చరికలోనైనా ఉన్న లింక్‌తో సభ్యత్వం రద్దు చేయవచ్చు.",
+    "Amazon SNS will email you a confirmation. Confirm to receive reviewed Ludhiana potato alerts in English. Unsubscribe using the link in any alert.",
+    "लुधियाना में आलू की फसल से जुड़ी जाँची गई सूचनाएँ हिंदी में पाने के लिए Amazon SNS के ईमेल से पुष्टि करें। किसी भी सूचना में दिए लिंक से सदस्यता छोड़ें।",
+    "లుధియానా బంగాళాదుంప పంటకు సంబంధించిన సమీక్షించిన సూచనలు తెలుగులో పొందేందుకు Amazon SNS ఈమెయిల్ ద్వారా నిర్ధారించండి. ఏ హెచ్చరికలోనైనా ఉన్న లింక్‌తో సభ్యత్వం రద్దు చేయవచ్చు.",
   ],
   retry: ["Try again", "फिर कोशिश करें", "మళ్లీ ప్రయత్నించండి"],
   failure: [
