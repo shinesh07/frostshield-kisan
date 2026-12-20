@@ -1,12 +1,19 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: FrostShield pilot weather reads only
+Description: FrostShield pilot weather and advisory reads only
 Parameters:
   WebOrigin:
     Type: String
     Description: One frontend origin without a trailing slash
     AllowedPattern: 'https://[A-Za-z0-9.-]+(:[0-9]+)?|http://localhost:[0-9]+'
 Resources:
+  AdvisoryContent:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      Description: Pilot translations and server-reviewed bulletin catalogue
+      ContentUri: ../content/
+      CompatibleRuntimes: [python3.13]
+      RetentionPolicy: Delete
   WeatherCache:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -36,10 +43,12 @@ Resources:
       Runtime: python3.13
       Handler: api.handler.handler
       CodeUri: ../backend/
+      Layers: [!Ref AdvisoryContent]
       Timeout: 20
       MemorySize: 256
       Environment:
         Variables:
+          FROST_CONTENT_ROOT: /opt
           WEATHER_TABLE_NAME: !Ref WeatherCache
       Policies:
         - Statement:
@@ -47,6 +56,13 @@ Resources:
               Action: [dynamodb:GetItem, dynamodb:UpdateItem]
               Resource: !GetAtt WeatherCache.Arn
       Events:
+        Advisory:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WeatherApi
+            Method: GET
+            Path: /api/advisory
+            PayloadFormatVersion: '2.0'
         Forecast:
           Type: HttpApi
           Properties:

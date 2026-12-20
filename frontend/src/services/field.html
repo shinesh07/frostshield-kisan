@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data:; img-src data:"
+    />
+    <title>FrostShield Kisan · Saved card</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        color-scheme: light;
+        background: #f7f8f4;
+        color: #142f2b;
+        margin: 0;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 580px;
+        margin: auto;
+        padding: 24px 16px;
+      }
+      header,
+      nav,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      header {
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -0.6px;
+      }
+      header > div {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      header svg {
+        width: 28px;
+        height: 32px;
+        margin-right: 3px;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #825113;
+        outline-offset: 3px;
+      }
+      @media (max-width: 380px) {
+        header {
+          font-size: 17px;
+        }
+      }
+      header span {
+        color: #126653;
+      }
+      #network {
+        border-radius: 12px;
+        background: #e0eee7;
+        color: #0c5c4c;
+        padding: 3px 10px;
+        letter-spacing: 0;
+        font-size: 13px;
+      }
+      #badge {
+        background: #fff3d9;
+        color: #825113;
+        padding: 9px 13px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+      nav {
+        background: #e7ede8;
+        border-radius: 12px;
+        padding: 4px;
+        gap: 4px;
+      }
+      button,
+      a {
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 650;
+        font-size: 14px;
+        color: #175446;
+        background: transparent;
+        text-decoration: none;
+        padding: 11px 8px;
+        border-radius: 9px;
+        flex: 1;
+        text-align: center;
+      }
+      nav button[aria-pressed="true"] {
+        background: white;
+        box-shadow: 0 1px 5px #1233;
+      }
+      article {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #d6e1da;
+        border-radius: 20px;
+        margin: 18px 0;
+      }
+      section {
+        padding: 24px;
+        background: #eff6f2;
+        border-bottom: 1px solid #d6e1da;
+        color: #0e4034;
+      }
+      #scene {
+        width: 100%;
+        height: clamp(110px, 36vw, 155px);
+        display: block;
+        object-fit: cover;
+        object-position: 76% 52%;
+        margin-top: -14px;
+        mask-image: linear-gradient(transparent, black 22%);
+      }
+      #place {
+        color: #126253;
+        font-size: 15px;
+      }
+      h1 {
+        margin: 8px 0 12px;
+        line-height: 1.3;
+        font-size: 32px;
+      }
+      h1:lang(en) {
+        font-family: Georgia, serif;
+        font-size: 38px;
+        letter-spacing: -0.035em;
+        font-weight: 500;
+      }
+      #low {
+        font-size: 15px;
+        color: #1c5346;
+      }
+      aside {
+        padding: 20px;
+      }
+      p {
+        margin: 14px 0;
+      }
+      #text {
+        margin: 0 0 14px;
+        font-size: 17px;
+        overflow-wrap: anywhere;
+      }
+      audio {
+        width: 100%;
+      }
+      small {
+        font-size: 14px;
+        display: block;
+        color: #50685f;
+        white-space: pre-line;
+      }
+      #source {
+        padding-top: 14px;
+        border-top: 1px solid #d6e1da;
+        margin-top: 12px;
+      }
+      footer a {
+        color: white;
+        background: #105c4e;
+      }
+      footer button {
+        color: #445f56;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <svg
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            width="44"
+            height="48"
+            viewBox="0 0 44 48"
+            fill="none"
+          >
+            <defs>
+              <linearGradient
+                id="ice"
+                x1="7"
+                x2="34"
+                y1="5"
+                y2="42"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stop-color="#318373" />
+                <stop offset=".5" stop-color="#116252" />
+                <stop offset="1" stop-color="#093e34" />
+              </linearGradient>
+              <path
+                id="flake"
+                d="M22 9v13m-4-10 4 3 4-3"
+                stroke="#fffdf2"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </defs>
+            <path
+              d="M3 11Q3 8 6 7L20 1.8a6 6 0 0 1 4 0L38 7q3 1 3 4v10q0 16-19 25Q3 37 3 21Z"
+              fill="url(#ice)"
+            />
+            <path
+              d="M22 1.4v44.5Q3 37 3 21V11Q3 8 6 7l14-5.2z"
+              fill="#fff"
+              opacity=".13"
+            />
+            <use href="#flake" />
+            <use href="#flake" transform="rotate(60 22 22)" />
+            <use href="#flake" transform="rotate(120 22 22)" />
+            <use href="#flake" transform="rotate(180 22 22)" />
+            <use href="#flake" transform="rotate(240 22 22)" />
+            <use href="#flake" transform="rotate(300 22 22)" /></svg
+          >FrostShield <span>Kisan</span>
+        </div>
+        <span id="network" role="status"></span>
+      </header>
+      <p id="badge"></p>
+      <nav hidden>
+        <button lang="en-IN">English</button><button lang="hi-IN">हिन्दी</button
+        ><button lang="te-IN">తెలుగు</button>
+      </nav>
+      <article>
+        <section>
+          <div id="place"></div>
+          <h1 id="title"></h1>
+          <div id="low"></div>
+        </section>
+        <img id="scene" alt="" hidden />
+        <aside>
+          <p id="text"></p>
+          <audio controls hidden></audio><small id="source"></small
+          ><small id="saved"></small>
+        </aside>
+      </article>
+      <footer>
+        <a href="/" id="refresh"></a><button id="remove"></button>
+      </footer>
+    </main>
+    <script id="data" type="application/json">
+      FIELD_DATA
+    </script>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const data = JSON.parse(get("data").textContent);
+      get("data").remove();
+      const audio = document.querySelector("audio");
+      const nav = document.querySelector("nav");
+      if (data.scene) {
+        get("scene").src = data.scene;
+        get("scene").hidden = false;
+      }
+      let current = data.pages.find((p) => p.lang === data.lang);
+      function clearCard(label) {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+        document.querySelector("article").remove();
+        nav.remove();
+        get("remove").remove();
+        get("badge").textContent = label;
+        if (location.protocol !== "file:")
+          caches.open(data.cacheName).then(async (cache) => {
+            const currentCopy = await cache.match(data.copyKey);
+            if (currentCopy?.headers.get("X-Field-At") === String(data.at))
+              await cache.delete(data.copyKey);
+          });
+      }
+      function connection() {
+        get("network").textContent = navigator.onLine
+          ? current.savedLabel
+          : current.offline;
+      }
+      window.addEventListener("offline", connection);
+      window.addEventListener("online", connection);
+      function render(p) {
+        current = p;
+        connection();
+        document.documentElement.lang = p.lang;
+        for (const id of [
+          "title",
+          "place",
+          "badge",
+          "low",
+          "text",
+          "remove",
+          "refresh",
+        ])
+          get(id).textContent = p[id];
+        get("source").textContent = [...p.notices, p.source].join("\n");
+        get("saved").textContent = [p.saved, p.deadline].join("\n");
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.hidden = !p.voice;
+        if (p.voice) {
+          audio.src = p.voice;
+          audio.setAttribute("aria-label", p.play);
+        }
+        audio.load();
+        nav.hidden = data.pages.length < 2;
+        for (const b of nav.children)
+          b.setAttribute("aria-pressed", b.lang === p.lang);
+      }
+      function expire() {
+        if (!document.querySelector("article") || !data.expiry) return;
+        const now = Date.now();
+        if (now < data.at || now >= data.expiry) clearCard(current.expired);
+      }
+      for (const b of nav.children)
+        b.onclick = () => render(data.pages.find((p) => p.lang === b.lang));
+      get("remove").onclick = () => clearCard(current.removed);
+      if (location.protocol === "file:")
+        document.querySelector("footer").hidden = true;
+      render(current);
+      expire();
+      if (data.expiry)
+        setTimeout(expire, Math.max(0, data.expiry - Date.now()));
+      document.addEventListener("visibilitychange", expire);
+      window.addEventListener("pageshow", expire);
+    </script>
+  </body>
+</html>

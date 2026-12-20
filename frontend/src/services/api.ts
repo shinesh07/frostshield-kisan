@@ -6,7 +6,9 @@ import forecastSchema from "../../../contracts/schemas/forecast.json";
 import type { Lang } from "../text";
 import type { View, Hour, Bulletin } from "./outlook";
 
-const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "");
+const origin = import.meta.env.VITE_API_BASE_URL;
+const base =
+  origin === "/" ? window.location.origin : origin?.replace(/\/$/, "");
 const validator = formats(new Ajv({ strict: false }));
 validator.addSchema(audioSchema, "audio.json");
 validator.addSchema(forecastSchema, "forecast.json");
@@ -21,7 +23,12 @@ type Card = {
   language: Lang;
   cardId: string;
   displayText: string;
-  forecast: { status: string; hours: Hour[]; fetchedAt: string | null };
+  forecast: {
+    status: string;
+    point: string | null;
+    hours: Hour[];
+    fetchedAt: string | null;
+  };
   audio: Audio;
   officialWarning: Bulletin;
   lateBlightAdvisory: Bulletin;
@@ -88,9 +95,22 @@ export async function outlook(lang: Lang, signal: AbortSignal): Promise<View> {
   } = card;
   const now = Date.now();
   const expires = [now + 15 * 60 * 1000];
+  if (
+    forecast.status !== "unavailable" &&
+    (forecast.point !== "Ludhiana, Punjab" ||
+      Date.parse(forecast.fetchedAt!) > now ||
+      forecast.hours.some(
+        (h, i) =>
+          Date.parse(h.time) !==
+          Date.parse(forecast.hours[0].time) + i * 3600000,
+      ))
+  )
+    throw Error("Mismatched weather");
   for (const item of [notice, disease]) {
     if (item.status === "current") {
       if (
+        !item.issuedAt ||
+        Date.parse(item.issuedAt) > now ||
         !item.validFrom ||
         Date.parse(item.validFrom) > now ||
         !item.validUntil ||

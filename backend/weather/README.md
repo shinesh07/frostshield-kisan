@@ -1,6 +1,6 @@
 # Ludhiana forecast service
 
-This branch implements the two weather reads in the [shared contract](../../contracts/README.md). The SAM template defines an HTTP API, a Python 3.13 Lambda and one on-demand DynamoDB table. It does not send notifications, evaluate agricultural rules or build a farmer card.
+This branch implements the forecast, health and advisory reads in the [shared contract](../../contracts/README.md). The SAM template defines an HTTP API, a Python 3.13 Lambda, a content layer and one on-demand DynamoDB table. The service has no delivery routes.
 
 ## Local verification
 
@@ -14,15 +14,18 @@ PYTHONPATH=backend python -m pytest tests/backend -q
 cfn-lint -t infra/weather.yaml
 ```
 
-With the AWS SAM CLI and Make installed, build with `sam build --template-file infra/weather.yaml`. The Makefile packages only api and weather. The Lambda runtime supplies boto3. The template requires a WebOrigin parameter for CORS and supplies WEATHER_TABLE_NAME from the provisioned table. Use the BaseUrl output after a separate deployment. No public URL is included here.
+With the AWS SAM CLI and Make installed, build with `sam build --template-file infra/weather.yaml`. The Makefile packages api, weather and advisories. Lambda supplies boto3 and mounts the content layer at /opt, configured via FROST_CONTENT_ROOT. The template requires a WebOrigin parameter for CORS and supplies WEATHER_TABLE_NAME from the provisioned table. Use the BaseUrl output after a separate deployment.
 
 ## API behaviour
 
+- GET /api/advisory?district=ludhiana&crop=potato&language=en-IN returns a text card with the forecast and separately reviewed notices. Hindi and Telugu use hi-IN and te-IN. Unsupported district and crop combinations skip weather lookup. Storage outages leave any valid official notice visible. Catalogue changes require an updated content layer.
 - GET /api/forecast?district=ludhiana returns the next 48 whole hours in IST on a successful refresh. Each row has temperature in Celsius, wind in km/h, humidity and cloud cover in percent. Missing or malformed district slugs return 400. Unsupported points return 404.
 - GET /api/health checks DynamoDB read access without calling the provider or exposing table names. It reports ok or degraded. It does not assert forecast freshness.
 - A storage failure returns 503 for forecast reads. A provider outage returns 200 with saved or unavailable weather. Handle these separately.
 
 ## Cache and handoff
+
+[Open-Meteo](https://open-meteo.com/en/docs) reports the model grid centre, which can differ from the requested coordinates. The pilot rejects missing or nonnumeric coordinates and cells more than 15 km from the configured point. This is a routing sanity check, not a measure of forecast accuracy or farm coverage. A failed check preserves the previous snapshot. A cache with the wrong point or provider is discarded.
 
 One live record uses string partition key pk = live#ludhiana#forecast-v1. Never point a simulation at this table. A conditional update gives one caller a 60-second refresh lease and limits retries after errors. Simultaneous requests may see the previous snapshot or unavailable during a cold refresh. A late writer cannot displace a newer lease holder.
 

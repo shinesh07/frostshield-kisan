@@ -1,6 +1,20 @@
-# Verification record · 18 December 2026
+# Verification record
 
-## What was checked
+## Field interface · 19 December 2026
+
+The production build and 16 Chrome tests passed. The four additional checks exercise the time-lapse controls, the relationship between the selected hour and the illustration, 320-pixel reduced-motion layouts in all three languages and offline voice playback when artwork fails. On a phone-width viewport the read-only local server returned the same 48-hour forecast timestamp in each language. The saved Telugu text matched the connected response after disabling browser network access. No deployment or notification was triggered.
+
+The local server now handles idle browser connections independently. The previous single-connection server timed out during testing. With the change, six simultaneous requests for the page, assets and API returned HTTP 200 while three other connections stayed idle. The connected browser check also tries both localhost and 127.0.0.1. The light theme passed the 16 Chrome checks and automated accessibility scans on desktop, phone, the email dialog and the saved card.
+
+[Desktop](screenshots/home.png) · [Phone](screenshots/phone.png) · [Telugu](screenshots/telugu.png) · [Offline](screenshots/offline.png)
+
+## Combined review · 19 December 2026
+
+The combined checkout passed 114 Python tests, 12 Chrome tests, the frontend production build and CloudFormation lint. The Lambda Makefile package was checked with an isolated content root. The connected local preview returned a fresh 48-hour Open-Meteo forecast with the same retrieval timestamp in English, Hindi and Telugu. With network access disabled, the saved Telugu text matched the last response. [Reproduce the connected check](../README.md#try-the-combined-review-branch).
+
+This run used local DynamoDB emulation. It did not deploy infrastructure or test live speech or email delivery. The offline audio demonstration uses prerecorded simulation clips. For the final recording, show actual AWS usage separately as required by the [Winter Hacks rules](https://www.wemakedevs.org/aws/winter/rules).
+
+## Earlier team checks · 18 December 2026
 
 | Check | Evidence | Boundary |
 | --- | --- | --- |
