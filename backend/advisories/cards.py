@@ -9,6 +9,8 @@ from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
+from advisories.regions import CROPS, DISTRICTS, supported
+
 IST = timezone(timedelta(hours=5, minutes=30))
 # Lambda mounts the published content layer at /opt. Tests also exercise a flat bundle.
 BASE = Path(__file__).resolve().parents[1]
@@ -66,7 +68,7 @@ def empty(status="unavailable"):
     }
 
 
-def bulletin(records, kind, now, labels):
+def bulletin(records, kind, now, labels, district="ludhiana", crop="potato"):
     # Select the latest issue *before* validating its source and wording. A bad
     # replacement must not silently reactivate an older, superseded bulletin.
     issues = []
@@ -76,7 +78,7 @@ def bulletin(records, kind, now, labels):
             row.get("kind"),
             row.get("district"),
             row.get("crop"),
-        ) != (kind, "ludhiana", "potato"):
+        ) != (kind, district, crop):
             continue
         matched = True
         try:
@@ -135,9 +137,17 @@ def render(card):
     parts = [t["test"]] if card["mode"] == "test" else []
     if card["coverage"] == "unsupported":
         return " ".join(parts + [t["unsupported"]])
-    parts.append(t["place"])
+    i = LANGUAGES.index(card["language"])
+    crop = CROPS[card["crop"]][i]
+    parts.append(
+        t["place"]
+        if (card["district"], card["crop"]) == ("ludhiana", "potato")
+        else f"{DISTRICTS[card['district']]['name'][i]}, {crop}."
+    )
     forecast = card["forecast"]
     for kind in KINDS:
+        if kind == "lateBlightAdvisory" and card["crop"] != "potato":
+            continue
         item = card[kind]
         if item["status"] == "current":
             parts.extend(
@@ -153,7 +163,11 @@ def render(card):
         else:
             if item["status"] == "expired":
                 parts.append(t["expired"])
-            parts.append(t["none" if kind == "officialWarning" else "missing"])
+            parts.append(
+                t["none" if kind == "officialWarning" else "missing"].replace(
+                    CROPS["potato"][i].lower(), crop.lower()
+                )
+            )
     if forecast["status"] == "fresh":
         first = forecast["hours"][0]
         parts.append(
@@ -199,12 +213,12 @@ def build_card(district, crop, language, forecast, *, now, records=None):
         "officialWarning": empty(),
         "lateBlightAdvisory": empty(),
     }
-    if (district, crop) != ("ludhiana", "potato"):
+    if not supported(district, crop):
         return _finish(card)
     if records is None:
         try:
             records = json.loads(
-                (CONTENT / "advisories/ludhiana.json").read_text(encoding="utf8")
+                (CONTENT / "advisories" / f"{district}.json").read_text(encoding="utf8")
             )
         except (OSError, ValueError):
             records = []
@@ -216,7 +230,8 @@ def build_card(district, crop, language, forecast, *, now, records=None):
         card["forecast"] = forecast
     card["coverage"] = "supported"
     for kind in KINDS:
-        card[kind] = bulletin(records, kind, now, t)
+        if kind != "lateBlightAdvisory" or crop == "potato":
+            card[kind] = bulletin(records, kind, now, t, district, crop)
     # No validated live frost model yet. The simulation has its own data path.
     return _finish(card)
 

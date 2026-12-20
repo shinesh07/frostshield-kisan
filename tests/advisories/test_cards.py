@@ -96,7 +96,7 @@ def test_independent_and_stable():
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_unsupported(language):
     c = build_card(
-        "agra", "potato", language, {"status": "fresh"}, now=NOW, records=[record()]
+        "unknown", "potato", language, {"status": "fresh"}, now=NOW, records=[record()]
     )
     schema.validate(c)
     assert c["displayText"] == words(language)["unsupported"]
@@ -205,3 +205,39 @@ def test_lambda_layout(tmp_path):
         schema.validate(c)
         assert c["lateBlightAdvisory"] == card()["lateBlightAdvisory"]
         assert words(language)["place"] in c["displayText"]
+
+
+def test_regional_cards_and_bulletin_isolation():
+    from collections import Counter
+
+    from advisories.regions import CROPS, DISTRICTS, catalogue
+
+    assert len(CROPS) == 8 and len(catalogue["states"]) == 5
+    assert Counter(d["state"] for d in DISTRICTS.values()) == {
+        s: 2 for s in catalogue["states"]
+    }
+    versions = set()
+    for district, region in DISTRICTS.items():
+        for crop, names in CROPS.items():
+            for i, lang in enumerate(LANGUAGES):
+                result = build_card(
+                    district,
+                    crop,
+                    lang,
+                    None,
+                    now=NOW,
+                    records=[record(district="kurnool", crop="paddy")],
+                )
+                schema.validate(result)
+                assert result["coverage"] == "supported"
+                assert region["name"][i] in result["displayText"]
+                assert names[i].lower() in result["displayText"].lower()
+                assert (result["officialWarning"]["status"] == "current") == (
+                    (district, crop) == ("kurnool", "paddy")
+                )
+                if crop != "potato":
+                    assert (
+                        CROPS["potato"][i].lower() not in result["displayText"].lower()
+                    )
+                versions.add(result["cardId"])
+    assert len(versions) == 240

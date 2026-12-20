@@ -1,5 +1,9 @@
 # Verification record
 
+## Regional rollout · 20 December 2026
+
+Each district returned 48 fresh hours through the public API. Automated checks covered all 240 district, crop and language combinations, separate cache keys and distinct SNS audiences. The regional opt-in test used an emulated topic. On Amplify, Chrome switched from Ludhiana to Guntur to Kurnool, remembered groundnut after a reload, played all three cloud recordings and restored the saved Telugu text offline. No live email was sent. The earlier video demonstrates the Ludhiana potato simulation.
+
 ## Live pilot · 20 December 2026
 
 Amplify deployment 4 opens the live pilot. The recording below predates activation. In mobile Chrome, English, Hindi and Telugu each displayed 48 forecast hours and played private MP3 audio. Telugu text reloaded offline. The sample warning at `/?mode=demo` made no API calls. The API accepted the Amplify preflight and rejected an invalid subscription. A worker check suppressed all three languages without current verified notices. No new email receipt was tested. Local checks passed 119 Python and 16 Chrome tests.

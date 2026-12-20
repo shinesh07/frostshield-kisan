@@ -1,6 +1,13 @@
 export const languages = ["en-IN", "hi-IN", "te-IN"] as const;
 export type Lang = (typeof languages)[number];
 const copy = {
+  stateLabel: ["State", "राज्य", "రాష్ట్రం"],
+  reach: [
+    "5 states · 10 districts · 8 crops",
+    "5 राज्य · 10 ज़िले · 8 फसलें",
+    "5 రాష్ట్రాలు · 10 జిల్లాలు · 8 పంటలు",
+  ],
+
   liveMode: ["Live weather", "वर्तमान मौसम", "ప్రస్తుత వాతావరణం"],
   trySample: ["Explore simulation", "उदाहरण देखें", "నమూనా చూడండి"],
   pilotLimits: [
@@ -113,9 +120,9 @@ const copy = {
   ],
   unsupported: ["Not covered yet", "अभी उपलब्ध नहीं", "ఇంకా అందుబాటులో లేదు"],
   only: [
-    "The pilot covers potato in Ludhiana, Punjab.",
-    "अभी केवल लुधियाना, पंजाब में आलू के लिए उपलब्ध है।",
-    "ఈ సేవ ప్రస్తుతం లుధియానాలో బంగాళాదుంప పంటకు మాత్రమే.",
+    "This sample is for Ludhiana potatoes. Switch to Live weather for all 10 districts and 8 crops.",
+    "यह उदाहरण लुधियाना में आलू का है। सभी 10 ज़िलों और 8 फसलों के लिए वर्तमान मौसम चुनें।",
+    "ఈ నమూనా లుధియానాలో బంగాళాదుంప పంటకు మాత్రమే. 10 జిల్లాలు, 8 పంటల కోసం ప్రస్తుత వాతావరణం ఎంచుకోండి.",
   ],
   reset: ["Return to pilot", "वापस जाएँ", "తిరిగి వెళ్ళండి"],
   play: ["Listen to alert", "सूचना सुनें", "హెచ్చరిక వినండి"],
@@ -161,9 +168,9 @@ const copy = {
     "సభ్యత్వాన్ని నిర్ధారించడానికి ఈమెయిల్ చూడండి.",
   ],
   help: [
-    "Amazon SNS will email you a confirmation. Confirm to receive reviewed Ludhiana potato alerts in English. Unsubscribe using the link in any alert.",
-    "लुधियाना में आलू की फसल से जुड़ी जाँची गई सूचनाएँ हिंदी में पाने के लिए Amazon SNS के ईमेल से पुष्टि करें। किसी भी सूचना में दिए लिंक से सदस्यता छोड़ें।",
-    "లుధియానా బంగాళాదుంప పంటకు సంబంధించిన సమీక్షించిన సూచనలు తెలుగులో పొందేందుకు Amazon SNS ఈమెయిల్ ద్వారా నిర్ధారించండి. ఏ హెచ్చరికలోనైనా ఉన్న లింక్‌తో సభ్యత్వం రద్దు చేయవచ్చు.",
+    "Amazon SNS will email you a confirmation. Confirm to receive reviewed alerts for this district and crop in English. Unsubscribe using the link in any alert.",
+    "चुने हुए ज़िले और फसल से जुड़ी जाँची गई सूचनाएँ हिंदी में पाने के लिए Amazon SNS के ईमेल से पुष्टि करें। किसी भी सूचना में दिए लिंक से सदस्यता छोड़ें।",
+    "ఎంచుకున్న జిల్లా, పంటకు సంబంధించిన సమీక్షించిన సూచనలు తెలుగులో పొందేందుకు Amazon SNS ఈమెయిల్ ద్వారా నిర్ధారించండి. ఏ హెచ్చరికలోనైనా ఉన్న లింక్‌తో సభ్యత్వం రద్దు చేయవచ్చు.",
   ],
   retry: ["Try again", "फिर कोशिश करें", "మళ్లీ ప్రయత్నించండి"],
   failure: [

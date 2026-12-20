@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: FrostShield Kisan pilot
-  version: 0.1.0
-  description: Design contract only. All example files contain synthetic data.
+  version: 0.2.0
+  description: The simulation endpoint is reserved. All example files contain synthetic data.
 paths:
   /api/forecast:
     get:
@@ -112,6 +112,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       parameters:
+      - in: query
+        name: district
+        schema: {type: string, default: ludhiana}
+      - in: query
+        name: crop
+        schema: {type: string, default: potato}
       - in: query
         name: cardId
         required: true
@@ -244,10 +250,26 @@ components:
           type: string
           enum:
           - ludhiana
+          - jalandhar
+          - karnal
+          - hisar
+          - agra
+          - meerut
+          - karimnagar
+          - nizamabad
+          - guntur
+          - kurnool
         crop:
           type: string
           enum:
           - potato
+          - wheat
+          - mustard
+          - chickpea
+          - tomato
+          - peas
+          - paddy
+          - groundnut
         language:
           type: string
           enum:

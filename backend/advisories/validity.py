@@ -5,6 +5,7 @@ import json
 from datetime import timedelta
 
 from .cards import KINDS, LANGUAGES, instant, render, version
+from .regions import supported
 
 
 def deadline(card, now):
@@ -19,7 +20,7 @@ def _deadline(card, now):
     if (
         now.tzinfo is None
         or card["coverage"] != "supported"
-        or (card["district"], card["crop"]) != ("ludhiana", "potato")
+        or not supported(card["district"], card["crop"])
         or card["language"] not in LANGUAGES
         or card["mode"] not in ("test", "live")
         or card["cardId"] != version(card)

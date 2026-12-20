@@ -1,4 +1,4 @@
-# Ludhiana forecast service
+# Regional forecast service
 
 This branch implements the forecast, health and advisory reads in the [shared contract](../../contracts/README.md). The SAM template also includes separate delivery and scheduled alert functions. See the [deployment notes](../../README.md#integration-boundary).
 
@@ -27,8 +27,8 @@ With the AWS SAM CLI and Make installed, build with `sam build --template-file i
 
 [Open-Meteo](https://open-meteo.com/en/docs) reports the model grid centre, which can differ from the requested coordinates. The pilot rejects missing or nonnumeric coordinates and cells more than 15 km from the configured point. This is a routing sanity check, not a measure of forecast accuracy or farm coverage. A failed check preserves the previous snapshot. A cache with the wrong point or provider is discarded.
 
-One live record uses string partition key pk = live#ludhiana#forecast-v2. The first refresh starts cold because v1 snapshots lack grid validation. If the provider is down, the app reports unavailable weather until the first validated response arrives. Never point a simulation at this table. A conditional update gives one caller a 60-second refresh lease and limits retries after errors. Simultaneous requests may see the previous snapshot or unavailable during a cold refresh. A late writer cannot displace a newer lease holder.
+Each district uses its own string partition key, for example `live#ludhiana#forecast-v2`. All crops in that district reuse the same weather snapshot. The first refresh starts cold because v1 snapshots lack grid validation. If the provider is down, the app reports unavailable weather until the first validated response arrives. Never point a simulation at this table. A conditional update gives one caller a 60-second refresh lease and limits retries after errors. Simultaneous requests may see the previous snapshot or unavailable during a cold refresh. A late writer cannot displace a newer lease holder.
 
 The service validates hourly arrays, units, timestamps and values before replacing the snapshot. It reuses a successful response for up to 15 minutes, refreshing sooner if the next hour changes. Saved responses keep fetchedAt and drop elapsed hours. The last hour marks the end of usable coverage. During integration, only fresh results with a complete horizon may feed an independent watch. An official warning has its own validity.
 
-Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The service selects hourly data for a representative point (30.9010 N, 75.8573 E), normalises fields and adds IST offsets. Keep attribution visible in downstream displays. See [forecast API](https://open-meteo.com/en/docs) and [usage terms](https://open-meteo.com/en/terms).
+Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The service selects hourly data for one representative point per district from the [catalogue](../../content/coverage.json), normalises fields and adds IST offsets. Keep attribution visible in downstream displays. See [forecast API](https://open-meteo.com/en/docs) and [usage terms](https://open-meteo.com/en/terms).

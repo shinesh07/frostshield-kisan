@@ -11,8 +11,14 @@ from botocore.exceptions import ClientError
 from . import provider
 
 LOG = logging.getLogger(__name__)
+
+
 # v1 snapshots were labelled before grid coordinates were checked.
-KEY = {"pk": "live#ludhiana#forecast-v2"}
+def cache_key(district):
+    return {"pk": f"live#{district}#forecast-v2"}
+
+
+KEY = cache_key("ludhiana")
 FRESH_FOR = timedelta(minutes=15)
 BACKOFF_SECONDS = 60
 INVALID = (ValueError, TypeError, KeyError, OverflowError)
@@ -28,13 +34,16 @@ def unavailable():
     }
 
 
-def read_snapshot(table, now):
-    item = table.get_item(Key=KEY, ConsistentRead=True).get("Item", {})
+def read_snapshot(table, now, district="ludhiana"):
+    item = table.get_item(Key=cache_key(district), ConsistentRead=True).get("Item", {})
     if "snapshot" not in item:
         return unavailable()
     try:
         data = json.loads(item["snapshot"])
-        if data["point"] != provider.POINT or data["source"] != provider.SOURCE:
+        if (
+            data["point"] != provider.point(district)
+            or data["source"] != provider.SOURCE
+        ):
             raise ValueError("Unexpected cached forecast origin")
         timestamp = datetime.fromisoformat(data["fetchedAt"])
         if timestamp.tzinfo is None or timestamp > now:
@@ -47,7 +56,7 @@ def read_snapshot(table, now):
         fresh = now - timestamp < FRESH_FOR and len(remaining) == 48
         return {
             "status": "fresh" if fresh else "saved",
-            "point": provider.POINT,
+            "point": provider.point(district),
             "source": provider.SOURCE,
             "fetchedAt": data["fetchedAt"],
             "hours": remaining,
@@ -57,9 +66,9 @@ def read_snapshot(table, now):
         return unavailable()
 
 
-def conditional_update(table, **kwargs):
+def conditional_update(table, district, **kwargs):
     try:
-        table.update_item(Key=KEY, **kwargs)
+        table.update_item(Key=cache_key(district), **kwargs)
         return True
     except ClientError as exc:
         if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
@@ -67,9 +76,11 @@ def conditional_update(table, **kwargs):
         raise
 
 
-def forecast(table, fetch=provider.fetch, clock=lambda: datetime.now(provider.IST)):
+def forecast(
+    table, fetch=None, clock=lambda: datetime.now(provider.IST), *, district="ludhiana"
+):
     now = clock()
-    cached = read_snapshot(table, now)
+    cached = read_snapshot(table, now, district)
     if cached["status"] == "fresh":
         return cached
 
@@ -78,6 +89,7 @@ def forecast(table, fetch=provider.fetch, clock=lambda: datetime.now(provider.IS
     epoch = int(now.timestamp())
     acquired = conditional_update(
         table,
+        district,
         UpdateExpression="SET retryAt = :retry, refreshId = :id",
         ConditionExpression="attribute_not_exists(retryAt) OR retryAt <= :now",
         ExpressionAttributeValues={
@@ -87,22 +99,23 @@ def forecast(table, fetch=provider.fetch, clock=lambda: datetime.now(provider.IS
         },
     )
     if not acquired:
-        return read_snapshot(table, clock())
+        return read_snapshot(table, clock(), district)
 
     try:
-        raw = fetch()
-        result = provider.normalize(raw, clock())
+        raw = fetch() if fetch else provider.fetch(district)
+        result = provider.normalize(raw, clock(), district)
     except (OSError, HTTPException, *INVALID) as exc:
         LOG.warning(
             "Weather refresh failed: %s %s",
             type(exc).__name__,
             getattr(exc, "code", ""),
         )
-        return read_snapshot(table, clock())
+        return read_snapshot(table, clock(), district)
 
     # An expired lease holder cannot overwrite the next writer's snapshot.
     saved = conditional_update(
         table,
+        district,
         UpdateExpression="SET #data = :snapshot, fetchedAt = :at REMOVE refreshId",
         ConditionExpression="refreshId = :id",
         ExpressionAttributeNames={"#data": "snapshot"},
@@ -112,4 +125,4 @@ def forecast(table, fetch=provider.fetch, clock=lambda: datetime.now(provider.IS
             ":id": token,
         },
     )
-    return result if saved else read_snapshot(table, clock())
+    return result if saved else read_snapshot(table, clock(), district)

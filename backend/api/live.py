@@ -9,7 +9,9 @@ from datetime import datetime
 from uuid import uuid4
 
 import boto3
-from advisories.cards import IST, LANGUAGES, build_card
+from advisories.cards import CONTENT, IST, LANGUAGES, build_card
+from advisories.regions import CROPS, DISTRICTS, supported
+from advisories.validity import eligible_signals
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from notifications.email import Mailer, subscribe
@@ -21,7 +23,13 @@ from api.handler import response, weather_table
 CONFIG = Config(connect_timeout=2, read_timeout=6, retries={"total_max_attempts": 1})
 
 
-def topics():
+def topics(district="ludhiana", crop="potato"):
+    if not supported(district, crop):
+        raise ValueError("Unknown selection")
+    if (district, crop) != ("ludhiana", "potato"):
+        prefix = os.environ["REGIONAL_PREFIX"]
+        return {lang: f"{prefix}{district}-{crop}-{lang}" for lang in LANGUAGES}
+
     return {lang: os.environ["TOPIC_" + lang[:2].upper()] for lang in LANGUAGES}
 
 
@@ -47,9 +55,9 @@ def allowance(scope, cap, now):
         return False
 
 
-def current(language, now):
-    snapshot = read_snapshot(weather_table(), now)
-    return build_card("ludhiana", "potato", language, snapshot, now=now)
+def current(language, now, district="ludhiana", crop="potato"):
+    snapshot = read_snapshot(weather_table(), now, district)
+    return build_card(district, crop, language, snapshot, now=now)
 
 
 def render(card, now):
@@ -100,9 +108,11 @@ def handler(event, context):
         if route == ("GET", "/api/audio"):
             query = event.get("queryStringParameters") or {}
             language = query.get("language")
-            if language not in LANGUAGES:
+            district = query.get("district", "ludhiana")
+            crop = query.get("crop", "potato")
+            if language not in LANGUAGES or not supported(district, crop):
                 return error(400, "INVALID_SELECTION")
-            card = current(language, now)
+            card = current(language, now, district, crop)
             if card["cardId"] != query.get("cardId"):
                 return error(404, "UNKNOWN_CARD")
             return response(200, render(card, now))
@@ -131,8 +141,7 @@ def handler(event, context):
         if (
             not ip
             or data["language"] not in LANGUAGES
-            or data["district"] != "ludhiana"
-            or data["crop"] != "potato"
+            or not supported(data["district"], data["crop"])
             or not isinstance(address, str)
             or len(address) > 254
             or not re.fullmatch(
@@ -146,9 +155,14 @@ def handler(event, context):
             and allowance("confirm", 20, now)
         ):
             return error(429, "RATE_LIMITED")
-        return response(
-            202, subscribe(boto3.client("sns", config=CONFIG), topics(), **data)
-        )
+        sns = boto3.client("sns", config=CONFIG)
+        channels = topics(data["district"], data["crop"])
+        if (data["district"], data["crop"]) != ("ludhiana", "potato"):
+            # Create only the requested, allowlisted topic, after all quotas pass.
+            arn = channels[data["language"]]
+            if sns.create_topic(Name=arn.split(":")[-1])["TopicArn"] != arn:
+                raise RuntimeError("Topic mismatch")
+        return response(202, subscribe(sns, channels, **data))
     except (ValueError, RecursionError):
         return error(400, "INVALID_REQUEST")
     except (BotoCoreError, ClientError, KeyError, RuntimeError) as exc:
@@ -161,12 +175,24 @@ def handler(event, context):
 def scheduled(event, context):
     """Scheduled invocation only. Re-evaluate the reviewed catalogue, never event data."""
     now = datetime.now(IST)
-    sender = Mailer(
-        sns=boto3.client("sns", config=CONFIG),
-        table=weather_table(),
-        live_topics=topics(),
-        test_topic="disabled",
-    )
-    result = {lang: sender.publish(current(lang, now), now=now) for lang in LANGUAGES}
-    logging.getLogger(__name__).info("Pilot delivery statuses %s", result)
+    result = {}
+    sns = boto3.client("sns", config=CONFIG)
+    for district in DISTRICTS:
+        if not (CONTENT / "advisories" / f"{district}.json").is_file():
+            continue
+        snapshot = read_snapshot(weather_table(), now, district)
+        for crop in CROPS:
+            first = build_card(district, crop, "en-IN", snapshot, now=now)
+            if not eligible_signals(first, now=now):
+                continue
+            sender = Mailer(
+                sns=sns,
+                table=weather_table(),
+                live_topics=topics(district, crop),
+                test_topic="disabled",
+            )
+            for lang in LANGUAGES:
+                card = build_card(district, crop, lang, snapshot, now=now)
+                result[f"{district}/{crop}/{lang}"] = sender.publish(card, now=now)
+    logging.getLogger(__name__).info("Regional delivery statuses %s", result)
     return result

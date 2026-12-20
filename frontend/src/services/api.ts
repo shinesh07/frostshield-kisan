@@ -1,3 +1,4 @@
+import { point, type Selection } from "./regions";
 import Ajv from "ajv/dist/2020";
 import formats from "ajv-formats";
 import cardSchema from "../../../contracts/schemas/card.json";
@@ -59,22 +60,25 @@ export async function subscribe(
   email: string,
   language: Lang,
   signal: AbortSignal,
+  selection: Selection,
 ) {
   const receipt = await request("subscribe", signal, {
     email,
     language,
-    district: "ludhiana",
-    crop: "potato",
+    ...selection,
   });
   if (receipt.status !== "confirmation_requested")
     throw Error("Confirmation failed");
 }
-export async function outlook(lang: Lang, signal: AbortSignal): Promise<View> {
+export async function outlook(
+  lang: Lang,
+  signal: AbortSignal,
+  selection: Selection,
+): Promise<View> {
   const raw = await request(
     "advisory?" +
       new URLSearchParams({
-        district: "ludhiana",
-        crop: "potato",
+        ...selection,
         language: lang,
       }),
     signal,
@@ -83,6 +87,8 @@ export async function outlook(lang: Lang, signal: AbortSignal): Promise<View> {
   const card = raw as Card;
   if (
     card.mode !== "live" ||
+    card.district !== selection.district ||
+    card.crop !== selection.crop ||
     card.language !== lang ||
     card.coverage !== "supported"
   )
@@ -97,7 +103,7 @@ export async function outlook(lang: Lang, signal: AbortSignal): Promise<View> {
   const expires = [now + 15 * 60 * 1000];
   if (
     forecast.status !== "unavailable" &&
-    (forecast.point !== "Ludhiana, Punjab" ||
+    (forecast.point !== point(selection.district) ||
       Date.parse(forecast.fetchedAt!) > now ||
       forecast.hours.some(
         (h, i) =>
@@ -139,6 +145,8 @@ export async function outlook(lang: Lang, signal: AbortSignal): Promise<View> {
       ? audio.url!
       : undefined;
   return {
+    selection,
+    language: lang,
     scenario: warning
       ? watch
         ? "upgrade"
@@ -166,9 +174,10 @@ export async function renew(
   cardId: string,
   language: Lang,
   signal: AbortSignal,
+  selection: Selection,
 ) {
   const a = await request(
-    "audio?" + new URLSearchParams({ cardId, language }),
+    "audio?" + new URLSearchParams({ cardId, language, ...selection }),
     signal,
   );
   if (!validAudio(a)) throw Error("Invalid audio");

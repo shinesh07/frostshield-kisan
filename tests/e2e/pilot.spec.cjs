@@ -153,3 +153,82 @@ test("refuse test cards, expired and wrong-language data on the live path", asyn
   ]);
   await expect(page.locator(".heroText p")).toHaveText("Contract response");
 });
+
+test("regional selections persist and scope audio, subscriptions and offline cards", async ({
+  page,
+  context,
+}) => {
+  const map = require("../../content/coverage.json");
+  await page.setViewportSize({ width: 360, height: 820 });
+  let subscription, voice;
+  await page.route("https://mock.invalid/api/**", async (route) => {
+    const req = route.request(),
+      parsed = new URL(req.url());
+    if (parsed.pathname.endsWith("subscribe")) {
+      subscription = req.postDataJSON();
+      return route.fulfill({
+        status: 202,
+        json: { status: "confirmation_requested" },
+      });
+    }
+    const selection = Object.fromEntries(parsed.searchParams);
+    if (parsed.pathname.endsWith("audio")) {
+      voice = selection;
+      return route.fulfill({
+        json: { status: "unavailable", url: null, expiresAt: null },
+      });
+    }
+    const d = map.districts[selection.district],
+      raw = card();
+    raw.forecast.point = d.name[0] + ", " + map.states[d.state][0];
+    return route.fulfill({
+      json: {
+        ...raw,
+        ...selection,
+        watch: null,
+        cardId: selection.district + "-" + selection.crop,
+        displayText: selection.district + " " + selection.crop,
+      },
+    });
+  });
+  await page.goto(url);
+  await expect(page.getByLabel("State").locator("option")).toHaveCount(5);
+  await expect(page.getByLabel("Crop").locator("option")).toHaveCount(8);
+  for (const state of Object.keys(map.states)) {
+    await page.getByLabel("State").selectOption(state);
+    const ds = Object.keys(map.districts).filter(
+      (d) => map.districts[d].state === state,
+    );
+    await expect(page.getByLabel("District").locator("option")).toHaveCount(2);
+    for (const district of ds) {
+      await page.getByLabel("District").selectOption(district);
+      await expect(page.locator(".heroText p")).toHaveText(
+        district + " potato",
+      );
+    }
+  }
+  await page.getByLabel("Crop").selectOption("groundnut");
+  await page.reload();
+  await expect(page.locator(".heroText p")).toHaveText("kurnool groundnut");
+  await expect(page.locator(".sources")).not.toContainText("Potato");
+  await page.locator(".listen").click();
+  await expect
+    .poll(() => voice)
+    .toMatchObject({ district: "kurnool", crop: "groundnut" });
+  await page.locator(".bar .alerts").click();
+  await page.locator("input[type=email]").fill("test@example.invalid");
+  await page.getByText("Request alerts").click();
+  await expect
+    .poll(() => subscription)
+    .toMatchObject({ district: "kurnool", crop: "groundnut" });
+  await page.keyboard.press("Escape");
+  await page.locator('button[lang="te-IN"]').click();
+  await page.locator(".save button").first().click();
+  await expect(page.locator(".save a")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await context.setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("#place")).toHaveText("కర్నూలు · వేరుశనగ");
+});

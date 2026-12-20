@@ -3,7 +3,7 @@
   "cardId": "card-unsupported",
   "mode": "test",
   "district": "ludhiana",
-  "crop": "wheat",
+  "crop": "unknown",
   "language": "en-IN",
   "coverage": "unsupported",
   "forecast": {

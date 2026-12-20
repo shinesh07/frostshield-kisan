@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import boto3
 from advisories.cards import IST, LANGUAGES, build_card
+from advisories.regions import DISTRICTS, supported
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from weather.service import KEY, forecast
@@ -54,7 +55,7 @@ def handler(event, context):
             r"[a-z0-9-]{1,64}", district
         ):
             return error(400, "INVALID_DISTRICT", "Provide a lowercase district slug.")
-        if path == "/api/forecast" and district != "ludhiana":
+        if path == "/api/forecast" and district not in DISTRICTS:
             return error(404, "UNSUPPORTED_DISTRICT", "Forecast point not covered yet.")
     if path == "/api/advisory":
         crop = query.get("crop")
@@ -66,9 +67,9 @@ def handler(event, context):
         ):
             return error(400, "INVALID_SELECTION", "Check crop and language.")
         weather = None
-        if (district, crop) == ("ludhiana", "potato"):
+        if supported(district, crop):
             try:
-                weather = forecast(weather_table())
+                weather = forecast(weather_table(), district=district)
             except (BotoCoreError, ClientError, RuntimeError) as exc:
                 # Storage and forecast failures must not silence an official bulletin.
                 logging.getLogger(__name__).warning(
@@ -83,7 +84,7 @@ def handler(event, context):
         if path == "/api/health":
             table.get_item(Key=KEY, ProjectionExpression="pk")
             return response(200, {"status": "ok", "requestId": request_id})
-        return response(200, forecast(table))
+        return response(200, forecast(table, district=district))
     except (BotoCoreError, ClientError, RuntimeError) as exc:
         logging.getLogger(__name__).error(
             "Weather storage failure: %s", type(exc).__name__

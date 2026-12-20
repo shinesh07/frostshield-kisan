@@ -1,3 +1,4 @@
+import { place } from "./regions";
 import { labels, languages, type Lang } from "../text";
 import { date, nightLow } from "./night";
 import { demo, demoTime, sample, type View } from "./outlook";
@@ -72,7 +73,9 @@ export async function saveFieldCard(
         badge: demo ? t("banner") : t("savedWarning"),
         savedLabel: t("offline"),
         offline: t("disconnected"),
-        place: t("ludhiana") + " · " + t("potato"),
+        place: card.selection
+          ? place(card.selection, language)
+          : t("ludhiana") + " · " + t("potato"),
         title: t(card.scenario),
         low: low
           ? t("lowest") + " · " + low.temperatureC + "°C · " + format(low.time)

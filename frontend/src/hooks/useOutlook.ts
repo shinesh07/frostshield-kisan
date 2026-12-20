@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import type { Lang } from "../text";
 import type { View } from "../services/outlook";
-export function useOutlook(language: Lang, enabled: boolean) {
+export function useOutlook(
+  language: Lang,
+  enabled: boolean,
+  district: string,
+  crop: string,
+) {
   const [view, set] = useState<View | null>(null);
   const [failed, fail] = useState(false);
   const [revision, retry] = useState(0);
@@ -12,7 +17,7 @@ export function useOutlook(language: Lang, enabled: boolean) {
     fail(false);
     set(null);
     import("../services/api")
-      .then((a) => a.outlook(language, ctrl.signal))
+      .then((a) => a.outlook(language, ctrl.signal, { district, crop }))
       .then((data) => {
         if (ctrl.signal.aborted) return;
         set(data);
@@ -28,9 +33,16 @@ export function useOutlook(language: Lang, enabled: boolean) {
       ctrl.abort();
       clearTimeout(timer);
     };
-  }, [language, enabled, revision]);
+  }, [language, enabled, revision, district, crop]);
   return {
-    view: view?.refresh && view.refresh > Date.now() ? view : null,
+    view:
+      view?.language === language &&
+      view.selection?.district === district &&
+      view.selection.crop === crop &&
+      view.refresh &&
+      view.refresh > Date.now()
+        ? view
+        : null,
     failed,
     reload: () => retry((n) => n + 1),
   };

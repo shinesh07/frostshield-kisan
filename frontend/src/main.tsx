@@ -1,3 +1,11 @@
+import {
+  states,
+  districts,
+  crops,
+  forState,
+  original,
+  savedSelection,
+} from "./services/regions";
 import { date, nightLow } from "./services/night";
 import { FieldCard } from "./components/FieldCard";
 import { useOutlook } from "./hooks/useOutlook";
@@ -159,7 +167,12 @@ function Player({ view, t, lang }: { view: View; t: T; lang: Lang }) {
                   ) {
                     const fresh = await (
                       await import("./services/api")
-                    ).renew(view.cardId, lang, ctrl.current.signal);
+                    ).renew(
+                      view.cardId,
+                      lang,
+                      ctrl.current.signal,
+                      view.selection ?? original,
+                    );
                     if (ctrl.current.signal.aborted) return;
                     a.src = fresh;
                   }
@@ -235,7 +248,8 @@ function Sources({ view, t, lang }: { view: View; t: T; lang: Lang }) {
         {t("checks")}
       </h2>
       {item(view.notice, false)}
-      {item(view.disease, true)}
+      {(!view.selection || view.selection.crop === "potato") &&
+        item(view.disease, true)}
       <a className="link" target="_blank" href={bulletin} rel="noreferrer">
         {t("bulletin")}
         <ArrowUpRight size={17} />
@@ -376,16 +390,58 @@ function Dashboard({ view, t, lang }: { view: View; t: T; lang: Lang }) {
     </>
   );
 }
+function FieldPicker({
+  title,
+  value,
+  options,
+  onSelect,
+}: {
+  title: string;
+  value: string;
+  options: Record<string, string>;
+  onSelect: (v: string) => void;
+}) {
+  return (
+    <label className="field-choice">
+      <span>{title}</span>
+      <select
+        aria-label={title}
+        value={value}
+        onChange={(e) => onSelect(e.target.value)}
+      >
+        {Object.entries(options).map(([slug, label]) => (
+          <option key={slug} value={slug}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={16} />
+    </label>
+  );
+}
 function App() {
   const [lang, change] = useState<Lang>("en-IN"),
-    [district, location] = useState("ludhiana"),
-    [crop, plant] = useState("potato"),
+    [selection, select] = useState(() => (demo ? original : savedSelection())),
     [scenario, choose] = useState<Scenario>("watch");
+  const { district, crop } = selection;
+  const state = districts[district].state;
+  const index = languages.indexOf(lang);
+  useEffect(() => {
+    if (!demo)
+      try {
+        localStorage.setItem(
+          "frostshield-selection",
+          JSON.stringify(selection),
+        );
+      } catch {
+        /* Private browsing. */
+      }
+  }, [selection]);
   const dialog = useRef<HTMLDialogElement>(null);
   document.documentElement.lang = lang;
   const t = labels(lang),
-    supported = district === "ludhiana" && crop === "potato";
-  const remote = useOutlook(lang, !demo && supported);
+    supported = !demo || (district === "ludhiana" && crop === "potato");
+  const remote = useOutlook(lang, !demo && supported, district, crop);
   const view = supported ? (demo ? sample(scenario, lang) : remote.view) : null;
   const [opened, open] = useState(false);
   return (
@@ -427,40 +483,75 @@ function App() {
         </div>
       </header>
       <main className="wrap">
-        <div className="tools">
-          <Select
-            title={t("location")}
-            icon={MapPin}
-            value={district}
-            set={location}
-            options={["ludhiana", "agra"]}
-          />
-          <Select
-            title={t("crop")}
-            icon={Sprout}
-            value={crop}
-            set={plant}
-            options={["potato", "wheat"]}
-          />
-          {demo && (
-            <div className="previewTools">
-              <span className="disclaimer">{t("banner")}</span>
-              <div className="simulation">
-                <span>
-                  <FlaskConical size={15} />
-                  {t("demo")}
-                </span>
-                <Select
-                  title={t("scenario")}
-                  icon={ChevronDown}
-                  value={scenario}
-                  set={(x) => choose(x as Scenario)}
-                  options={[...scenarios]}
-                />
+        {!demo ? (
+          <div className="field-choices">
+            <FieldPicker
+              title={t("stateLabel")}
+              value={state}
+              options={Object.fromEntries(
+                Object.entries(states).map(([k, v]) => [k, v[index]]),
+              )}
+              onSelect={(state) =>
+                select({ district: forState(state)[0], crop })
+              }
+            />
+            <FieldPicker
+              title={t("location")}
+              value={district}
+              options={Object.fromEntries(
+                forState(state).map((k) => [k, districts[k].name[index]]),
+              )}
+              onSelect={(district) => select({ district, crop })}
+            />
+            <FieldPicker
+              title={t("crop")}
+              value={crop}
+              options={Object.fromEntries(
+                Object.entries(crops).map(([k, v]) => [k, v[index]]),
+              )}
+              onSelect={(crop) => select({ district, crop })}
+            />
+            <span className="reach">
+              <MapPin size={16} />
+              {t("reach")}
+            </span>
+          </div>
+        ) : (
+          <div className="tools">
+            <Select
+              title={t("location")}
+              icon={MapPin}
+              value={district}
+              set={(district) => select({ district, crop })}
+              options={["ludhiana", "agra"]}
+            />
+            <Select
+              title={t("crop")}
+              icon={Sprout}
+              value={crop}
+              set={(crop) => select({ district, crop })}
+              options={["potato", "wheat"]}
+            />
+            {demo && (
+              <div className="previewTools">
+                <span className="disclaimer">{t("banner")}</span>
+                <div className="simulation">
+                  <span>
+                    <FlaskConical size={15} />
+                    {t("demo")}
+                  </span>
+                  <Select
+                    title={t("scenario")}
+                    icon={ChevronDown}
+                    value={scenario}
+                    set={(x) => choose(x as Scenario)}
+                    options={[...scenarios]}
+                  />
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
         {liveBuild && (
           <div className="banner mode-switch">
             <strong>{t(demo ? "demo" : "liveMode")}</strong>
@@ -505,8 +596,7 @@ function App() {
               variant="outline"
               className="alerts"
               onClick={() => {
-                location("ludhiana");
-                plant("potato");
+                select(original);
               }}
             >
               {t("reset")}
@@ -535,7 +625,7 @@ function App() {
             <article>{view?.script}</article>
           </>
         ) : opened ? (
-          <Subscribe lang={lang} />
+          <Subscribe lang={lang} selection={selection} />
         ) : null}
       </dialog>
     </>
