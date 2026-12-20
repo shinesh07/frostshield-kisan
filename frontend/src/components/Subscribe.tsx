@@ -1,3 +1,4 @@
+import { Button } from "./ui/Button";
 import { useState, useEffect, useRef } from "react";
 import { type Lang, labels } from "../text";
 export function Subscribe({ lang }: { lang: Lang }) {
@@ -44,9 +45,13 @@ export function Subscribe({ lang }: { lang: Lang }) {
             />
           </label>
           {status === "failure" && <p role="alert">{t("failure")}</p>}
-          <button disabled={status === "loading"} className="alerts">
+          <Button
+            type="submit"
+            disabled={status === "loading"}
+            className="alerts"
+          >
             {t(status === "loading" ? "loading" : "send")}
-          </button>
+          </Button>
         </>
       )}
     </form>

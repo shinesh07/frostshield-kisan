@@ -1,6 +1,68 @@
 export const languages = ["en-IN", "hi-IN", "te-IN"] as const;
 export type Lang = (typeof languages)[number];
 const copy = {
+  disconnected: ["Offline", "ऑफ़लाइन", "ఆఫ్‌లైన్"],
+  savedWarning: [
+    "Saved information. Reconnect to check for updates.",
+    "सहेजी हुई जानकारी। नई जानकारी के लिए इंटरनेट से जुड़ें।",
+    "సేవ్ చేసిన సమాచారం. తాజా సమాచారం కోసం ఇంటర్నెట్‌కు కనెక్ట్ అవ్వండి.",
+  ],
+  testIssuer: [
+    "Fictional test issuer",
+    "काल्पनिक परीक्षण संस्था",
+    "కల్పిత పరీక్షా సంస్థ",
+  ],
+  lowLabel: ["Overnight low", "रात का न्यूनतम", "రాత్రి కనిష్ఠం"],
+  forecast: ["Forecast", "पूर्वानुमान", "అంచనా"],
+  backToLow: ["Show overnight low", "रात का न्यूनतम देखें", "రాత్రి కనిష్ఠాన్ని చూడండి"],
+  selected: ["Selected hour", "चुना हुआ समय", "ఎంచుకున్న సమయం"],
+  timelapse: ["Time-lapse", "समय क्रम", "కాలక్రమం"],
+  runTimeline: [
+    "Play hourly forecast",
+    "घंटेवार पूर्वानुमान चलाएँ",
+    "గంటల వారీ అంచనాలను చూపండి",
+  ],
+  pauseTimeline: [
+    "Pause hourly forecast",
+    "घंटेवार पूर्वानुमान रोकें",
+    "గంటల వారీ అంచనాలను ఆపండి",
+  ],
+  lowest: [
+    "Lowest overnight forecast",
+    "रात का न्यूनतम अनुमानित तापमान",
+    "రాత్రి అంచనా కనిష్ఠ ఉష్ణోగ్రత",
+  ],
+  noLow: [
+    "No overnight hours available",
+    "रात के आँकड़े उपलब्ध नहीं हैं",
+    "రాత్రి అంచనాలు అందుబాటులో లేవు",
+  ],
+  saveCard: ["Save for offline", "ऑफ़लाइन सहेजें", "ఆఫ్‌లైన్ కోసం సేవ్ చేయండి"],
+  savedCard: ["Open saved card", "सहेजा कार्ड खोलें", "సేవ్ చేసిన కార్డు చూడండి"],
+  offline: ["Saved copy", "सहेजी गई प्रति", "సేవ్ చేసిన ప్రతి"],
+  savedAt: ["Saved", "सहेजा गया", "సేవ్ చేసిన సమయం"],
+  recheck: ["Refresh by", "दोबारा जाँचें", "మళ్లీ చూడాల్సిన సమయం"],
+  refresh: ["Check latest online", "ताज़ा जानकारी देखें", "తాజా సమాచారం చూడండి"],
+  expiredCopy: [
+    "This copy has expired. Reconnect for current information.",
+    "इस प्रति की अवधि समाप्त हो गई है। ताज़ा जानकारी के लिए इंटरनेट से जुड़ें।",
+    "ఈ ప్రతి గడువు ముగిసింది. తాజా సమాచారం కోసం ఇంటర్నెట్‌కు కనెక్ట్ అవ్వండి.",
+  ],
+  noSave: [
+    "Could not save. Keep this page open.",
+    "सहेज नहीं पाए। यह पेज खुला रखें।",
+    "సేవ్ కాలేదు. ఈ పేజీని తెరిచి ఉంచండి.",
+  ],
+  textOnly: ["Text only", "केवल पाठ", "వచనం మాత్రమే"],
+  remove: ["Remove copy", "प्रति हटाएँ", "ప్రతిని తొలగించండి"],
+  removed: ["Copy removed", "प्रति हटा दी गई", "ప్రతిని తొలగించారు"],
+  demoAudio: ["Audio in three languages", "तीन भाषाओं में ऑडियो", "మూడు భాషల్లో ఆడియో"],
+  savedHelp: [
+    "Reopen this page without a connection.",
+    "बिना इंटरनेट इसी पेज को दोबारा खोलें।",
+    "ఇంటర్నెట్ లేకుండా ఈ పేజీని మళ్లీ తెరవండి।",
+  ],
+
   demo: ["Simulation", "परीक्षण", "పరీక్ష"],
   banner: [
     "Sample data only. Not a live farm advisory.",
@@ -56,7 +118,7 @@ const copy = {
     "ऑडियो नहीं मिला। नीचे पढ़ें।",
     "ఆడియో లేదు. కింద చదవండి.",
   ],
-  script: ["Read transcript", "पूरा संदेश पढ़ें", "సందేశం చదవండి"],
+  script: ["Transcript", "पूरा संदेश पढ़ें", "సందేశం చదవండి"],
   temp: ["Temperature outlook", "तापमान का अनुमान", "ఉష్ణోగ్రత అంచనా"],
   humidity: ["Humidity", "नमी", "తేమ"],
   wind: ["Wind", "हवा", "గాలి"],

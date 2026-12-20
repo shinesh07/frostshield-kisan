@@ -2,17 +2,22 @@
 
 import hashlib
 import json
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
-from urllib.parse import urlsplit
 from uuid import uuid4
 
 IST = timezone(timedelta(hours=5, minutes=30))
-# Lambda package places content next to advisories. The checkout keeps it at the repository root.
+# Lambda mounts the published content layer at /opt. Tests also exercise a flat bundle.
 BASE = Path(__file__).resolve().parents[1]
-CONTENT = BASE / "content" if (BASE / "content").is_dir() else BASE.parent / "content"
+CONTENT = Path(
+    os.environ.get(
+        "FROST_CONTENT_ROOT",
+        BASE / "content" if (BASE / "content").is_dir() else BASE.parent / "content",
+    )
+)
 LANGUAGES = ("en-IN", "hi-IN", "te-IN")
 KINDS = ("officialWarning", "lateBlightAdvisory")
 NO_AUDIO = {"status": "unavailable", "url": None, "expiresAt": None}
@@ -35,9 +40,13 @@ def words(language):
 
 
 def instant(value):
+    if not isinstance(value, str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+        r"(?:[.][0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+        value,
+    ):
+        raise ValueError("Expected an ISO timestamp with seconds and offset")
     result = datetime.fromisoformat(value)
-    if result.tzinfo is None:
-        raise ValueError("Offset required")
     return result.astimezone(IST)
 
 
@@ -58,46 +67,59 @@ def empty(status="unavailable"):
 
 
 def bulletin(records, kind, now, labels):
-    # Fail closed on a newer unverified issue rather than resurrecting old advice.
-    candidates = []
+    # Select the latest issue *before* validating its source and wording. A bad
+    # replacement must not silently reactivate an older, superseded bulletin.
+    issues = []
+    matched = False
     for row in records:
-        if (row.get("kind"), row.get("district"), row.get("crop")) != (
-            kind,
-            "ludhiana",
-            "potato",
-        ):
+        if not isinstance(row, dict) or (
+            row.get("kind"),
+            row.get("district"),
+            row.get("crop"),
+        ) != (kind, "ludhiana", "potato"):
             continue
+        matched = True
         try:
-            url = urlsplit(row["source"])
-            if (
-                url.scheme != "https"
-                or url.netloc != "mausam.imd.gov.in"
-                or not row["issuer"].strip()
-            ):
-                continue
-            issue = (
-                instant(row["issuedAt"])
-                if row.get("issuedAt")
-                else datetime.strptime(row["issueDate"], "%Y-%m-%d").replace(tzinfo=IST)
-            )
-            if issue <= now:
-                candidates.append((issue, row))
-        except (KeyError, ValueError, AttributeError, TypeError):
-            continue
-    if not candidates:
+            if row.get("issuedAt") is not None:
+                issue = instant(row["issuedAt"])
+            else:
+                # Date-only sources can block older advice but never go live.
+                day = datetime.strptime(row["issueDate"], "%Y-%m-%d").date()
+                if day > now.astimezone(IST).date():
+                    continue
+                # Do not assume midnight. Same-day precedence is unresolved.
+                issue = datetime.combine(day, datetime.max.time(), tzinfo=IST)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return empty("unverified")
+        if issue <= now or row.get("issuedAt") is None:
+            issues.append((issue, row))
+    if not issues:
+        return empty("unverified" if matched else "unavailable")
+    latest, row = max(issues, key=lambda item: item[0])
+    if any(other != row and date == latest for date, other in issues):
         return empty("unverified")
-    issue, row = max(candidates, key=lambda pair: pair[0])
-    result = dict(empty("unverified"), issuer=row["issuer"], source=row["source"])
+    source, issuer = row.get("source"), row.get("issuer")
+    if (
+        not isinstance(source, str)
+        or not re.fullmatch(
+            r"https://mausam[.]imd[.]gov[.]in/[A-Za-z0-9_./?&=%+#~-]+", source
+        )
+        or not isinstance(issuer, str)
+        or not issuer.strip()
+        or not issuer.isprintable()
+    ):
+        return empty("unverified")
+    result = dict(empty("unverified"), issuer=issuer, source=source)
     if not row.get("issuedAt") or row.get("reviewed") is not True:
         return result
     try:
         start, end = instant(row["validFrom"]), instant(row["validUntil"])
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, OverflowError):
         return result
-    if start >= end or issue >= end or start > now:
+    if start >= end or latest >= end or start > now:
         return result
     result.update(
-        issuedAt=issue.isoformat(),
+        issuedAt=latest.isoformat(),
         validFrom=start.isoformat(),
         validUntil=end.isoformat(),
     )
@@ -172,7 +194,7 @@ def build_card(district, crop, language, forecast, *, now, records=None):
         "crop": crop,
         "coverage": "unsupported",
         "watch": None,
-        "forecast": NO_WEATHER.copy(),
+        "forecast": {**NO_WEATHER, "hours": []},
         "audio": NO_AUDIO.copy(),
         "officialWarning": empty(),
         "lateBlightAdvisory": empty(),
@@ -180,10 +202,19 @@ def build_card(district, crop, language, forecast, *, now, records=None):
     if (district, crop) != ("ludhiana", "potato"):
         return _finish(card)
     if records is None:
-        records = json.loads(
-            (CONTENT / "advisories/ludhiana.json").read_text(encoding="utf8")
-        )
-    card.update(coverage="supported", forecast=forecast)
+        try:
+            records = json.loads(
+                (CONTENT / "advisories/ludhiana.json").read_text(encoding="utf8")
+            )
+        except (OSError, ValueError):
+            records = []
+    if not isinstance(records, (list, tuple)):
+        records = ()
+    # A missing forecast or empty fallback must never hide an official alert.
+    # Member 1 validates the units, point, time axis and individual observations.
+    if isinstance(forecast, dict) and forecast.get("hours"):
+        card["forecast"] = forecast
+    card["coverage"] = "supported"
     for kind in KINDS:
         card[kind] = bulletin(records, kind, now, t)
     # No validated live frost model yet. The simulation has its own data path.
@@ -201,7 +232,7 @@ def simulate(scenario, language, *, now):
     start = now.astimezone(IST).replace(minute=0, second=0, microsecond=0)
     end = start + timedelta(hours=4)
     forecast = NO_WEATHER.copy()
-    if scenario != "unavailable":
+    if scenario not in ("unavailable", "warning"):
         saved = scenario == "rate-limit"
         forecast = {
             "status": "saved" if saved else "fresh",
@@ -235,6 +266,6 @@ def simulate(scenario, language, *, now):
             "issuedAt": start.isoformat(),
             "validFrom": start.isoformat(),
             "validUntil": end.isoformat(),
-            "text": t["officialWarning"],
+            "text": t["testWarning"],
         }
     return _finish(card)

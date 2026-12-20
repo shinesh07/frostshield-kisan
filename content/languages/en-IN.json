@@ -15,5 +15,9 @@
   "reason": "Simulated cold night",
   "issuer": "Fictional test issuer",
   "subject": "Potato alert",
-  "label": "TEST"
+  "label": "TEST",
+  "testWarning": "Simulated official frost warning. Check the district bulletin for current guidance.",
+  "watchSubject": "Ludhiana potato frost watch",
+  "warningSubject": "Ludhiana potato frost warning",
+  "blightSubject": "Ludhiana potato late-blight advisory"
 }

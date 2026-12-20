@@ -9,6 +9,10 @@ from urllib.request import urlopen
 IST = timezone(timedelta(hours=5, minutes=30))
 HOUR = timedelta(hours=1)
 POINT = "Ludhiana, Punjab"
+LATITUDE, LONGITUDE = 30.9010, 75.8573
+# Open-Meteo returns the centre of a model grid cell. Allow a nearby cell,
+# but never silently label a distant point as the pilot location.
+MAX_GRID_OFFSET_KM = 15
 SOURCE = "https://open-meteo.com/"
 FIELDS = {
     "temperature_2m": ("temperatureC", "°C", -100, 70),
@@ -18,8 +22,8 @@ FIELDS = {
 }
 URL = "https://api.open-meteo.com/v1/forecast?" + urlencode(
     {
-        "latitude": "30.9010",
-        "longitude": "75.8573",
+        "latitude": f"{LATITUDE:.4f}",
+        "longitude": f"{LONGITUDE:.4f}",
         "hourly": ",".join(FIELDS),
         "timezone": "Asia/Kolkata",
         "forecast_days": 4,
@@ -56,6 +60,15 @@ def validate_rows(rows, first):
 
 
 def normalize(data, now):
+    lat, lon = data["latitude"], data["longitude"]
+    if any(type(v) not in (int, float) or not math.isfinite(v) for v in (lat, lon)):
+        raise ValueError("Invalid forecast coordinates")
+    # Local equirectangular distance for the pilot area.
+    offset = 111.2 * math.hypot(
+        lat - LATITUDE, (lon - LONGITUDE) * math.cos(math.radians(LATITUDE))
+    )
+    if offset > MAX_GRID_OFFSET_KM:
+        raise ValueError("Forecast outside pilot area")
     if data["timezone"] != "Asia/Kolkata" or data["utc_offset_seconds"] != 19800:
         raise ValueError("Unexpected timezone")
     units, hourly = data["hourly_units"], data["hourly"]
