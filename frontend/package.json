@@ -5,7 +5,9 @@
     "test": "playwright test",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "credits": "node credits.mjs --write",
+    "prebuild": "node credits.mjs"
   },
   "type": "module",
   "private": true,
