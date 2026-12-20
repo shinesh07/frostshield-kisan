@@ -1,6 +1,6 @@
 # Taking an outlook to the field
 
-Choose **Save for offline** while connected. Once the app confirms the save, open the saved card or reopen the same site in the same browser without a connection. The next save replaces the single local copy. Remove it with **Remove copy**. Private browsing and device storage limits can prevent saving. A small illustration is embedded if available. Missing artwork never blocks access to the text.
+Choose **Save for offline** on Overview or Advisories while connected. Once the app confirms the save, open the saved card or reopen any of the four pages in the same browser without a connection. Opening the simulation leaves a saved live card intact. The next explicit save replaces the single local copy. The refresh link restores the saved district, crop and language. Remove the card with **Remove copy**. Private browsing and device storage limits can prevent saving. A small illustration is embedded if available. Missing artwork never blocks access to the text.
 
 The coldest hour is the first minimum among available future hours from 18:00 up to 06:00 IST. Before dawn, the window starts the preceding evening. The display uses the forecast point air temperature and never derives a frost warning from it.
 
@@ -10,7 +10,7 @@ The coldest hour is the first minimum among available future hours from 18:00 up
 
 ## Reproduce the demo
 
-Run `npm ci`, `npm run build` and `npm run preview` in the frontend directory. Use localhost or HTTPS, serve the app at the origin root and serve `/field-worker.js` as JavaScript. Service workers require a [secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). The worker handles navigations to the root, index and saved card only.
+Run `npm ci`, `npm run build` and `npm run preview` in the frontend directory. Use localhost or HTTPS, serve the app at the origin root and serve `/field-worker.js` as JavaScript. Service workers require a [secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). The worker handles navigations to the four page paths, their index files and the saved card. API, audio and subscription requests bypass the worker.
 
 Record a phone-width view of the watch and its lowest forecast hour. Save the card, set Chrome's network to offline, reload and play the Hindi recording. Switch to Telugu and show the previous voice stops. Reconnect and choose the warning scenario to demonstrate an independent notice during an outage. Keep the simulation label visible. Include the team's real AWS evidence separately.
 

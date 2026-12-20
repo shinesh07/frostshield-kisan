@@ -20,6 +20,21 @@ All ten districts support potato, wheat, mustard, chickpea, tomato, peas, paddy 
 
 [Telugu mobile view](docs/screenshots/regional-te.png) · [District coordinates and translations](content/coverage.json)
 
+## Four-page review
+
+This branch adds four linked pages. The Amplify links above point to the existing release. Start the local connected preview below to try the new pages with current weather. The simulation works without AWS credentials or a weather connection.
+
+| Local page | What to try |
+| --- | --- |
+| [Overview](http://127.0.0.1:5195/) | Select a field, check the overnight low, then play the hourly time-lapse. |
+| [Forecast](http://127.0.0.1:5195/forecast/) | Select a date, turn on **Night only**, then tap the lowest or highest temperature to jump to that hour. The CSV contains the visible rows, field, source and times in IST. |
+| [Advisories](http://127.0.0.1:5195/advisories/) | Check publication and validity details when available, open the IMD district bulletin or save a copy. Potato late blight appears only for potato. |
+| [Field guide](http://127.0.0.1:5195/guide/) | Read the watch and warning explanation and use the checklist. This page opens without an advisory API request. |
+
+Links preserve the language and field. Live links include the district and crop. Simulation links keep the chosen scenario separate. The guide checklist stores only the checked items and IST date for the current browser tab. An offline reload of any page opens the last saved card when available.
+
+[Overview](docs/screenshots/home.png) · [Hourly table](docs/screenshots/forecast.png) · [Mobile forecast](docs/screenshots/forecast-mobile.png) · [Notices](docs/screenshots/advisories.png) · [Illustrated guide](docs/screenshots/guide.png)
+
 ## Try the redesigned demo
 
 Open the Amplify simulation above. Press **Time-lapse** in the temperature panel to follow the field from night through dawn. Tap or drag on the curve to pause and inspect a specific hour. The circular arrow beside the temperature returns to the overnight low. The illustration changes with the selected hour in IST. Official notices retain their own validity.
@@ -39,7 +54,7 @@ PYTHONPATH=backend .venv/bin/python scripts/connected.py
 
 Open [the local preview](http://127.0.0.1:5195/). It runs the Lambda handler locally, fetches Open-Meteo and uses a temporary Moto DynamoDB table. No AWS account is needed. It reads the checked-in bulletin catalogue. It cannot fetch new bulletins, calculate a frost watch, send mail or generate speech. A saved text card expires within 15 minutes, sooner if a refresh is due.
 
-With the server running, use `node scripts/check-connected.cjs` in a second terminal with Chrome installed. This check needs a working forecast provider. It compares all three languages against the API and reloads the saved Telugu text offline.
+With the server running, use `node scripts/check-connected.cjs` in a second terminal with Chrome installed. This check needs a working forecast provider. It compares all three languages, hourly rows and advisory text against the API and reloads the saved Telugu text offline. Add `--all-fields` to check every combination in the catalogue through the local read-only handler. The handler reuses one forecast per district.
 
 ## Explore the demo
 
@@ -67,7 +82,7 @@ npm run build
 npm test
 ```
 
-Deploy only the **contents** of frontend/dist to a manual Amplify hosting branch. The public demo uses VITE_MODE=demo, which is also the default. Never put a credential in a VITE variable or in public assets.
+The default build is simulation-only. Keep the connected build settings below for the regional pilot. Serve the **contents** of frontend/dist from the site root, including the forecast, advisories and guide directories with their own index files. Never put a credential in a VITE variable or in public assets.
 
 ## Frontend credits
 

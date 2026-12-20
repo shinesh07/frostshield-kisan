@@ -297,6 +297,7 @@
         current = p;
         connection();
         document.documentElement.lang = p.lang;
+        get("refresh").href = p.refreshUrl;
         for (const id of [
           "title",
           "place",

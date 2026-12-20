@@ -4,7 +4,6 @@ import {
   crops,
   forState,
   original,
-  savedSelection,
 } from "./services/regions";
 import { date, nightLow } from "./services/night";
 import { FieldCard } from "./components/FieldCard";
@@ -13,25 +12,21 @@ import { Subscribe } from "./components/Subscribe";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ShieldCheck,
   BookOpenText,
   Snowflake,
   MapPin,
   Sprout,
   ChevronDown,
-  ArrowUpRight,
   AudioLines,
   Pause,
   Bell,
   CloudSun,
-  Leaf,
   Mail,
   X,
   CircleAlert,
   Play,
   FlaskConical,
   Clock3,
-  Info,
   type LucideIcon,
 } from "lucide-react";
 import { languages, labels, type Lang, type Label } from "./text";
@@ -44,7 +39,6 @@ import {
   scenarios,
   type View,
   type Scenario,
-  type Bulletin,
 } from "./services/outlook";
 import { Landscape, Reading } from "./components/Landscape";
 import { Graph } from "./components/Graph";
@@ -52,7 +46,13 @@ import { Button } from "./components/ui/Button";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/fraunces/standard.css";
 import "@fontsource-variable/dm-sans";
+import { Advisories, Notices } from "./pages/Advisories";
+import { Guide } from "./pages/Guide";
+import { Forecast } from "./pages/Forecast";
+import { links, switchMode } from "./services/links";
+import { initial, Navigation, page } from "./pages/navigation";
 import "./styles/app.css";
+import "./styles/pages.css";
 
 const readOnly = !demo && import.meta.env.VITE_READ_ONLY === "true";
 type T = ReturnType<typeof labels>;
@@ -208,55 +208,6 @@ function Player({ view, t, lang }: { view: View; t: T; lang: Lang }) {
     </div>
   );
 }
-function Sources({ view, t, lang }: { view: View; t: T; lang: Lang }) {
-  function item(info: Bulletin, disease: boolean) {
-    const Icon = disease ? Leaf : Snowflake;
-    const current = info.status === "current";
-    return (
-      <article className={current ? "current" : ""}>
-        <i className={disease ? "leaf" : ""}>
-          <Icon size={20} />
-        </i>
-        <div>
-          <strong>{t(disease ? "blight" : "frost")}</strong>
-          <p>
-            {current
-              ? info.text || t("testWarning")
-              : info.status === "expired"
-                ? t("expired")
-                : t(disease ? "noBlight" : "noFrost")}
-          </p>
-          {current && info.validUntil && (
-            <small>
-              {info.issuer} · {t("until")} {date(info.validUntil, lang, true)}{" "}
-              IST
-            </small>
-          )}
-          {info.source?.startsWith("https://mausam.imd.gov.in/") && (
-            <a href={info.source} target="_blank" rel="noreferrer">
-              IMD <ArrowUpRight size={14} />
-            </a>
-          )}
-        </div>
-      </article>
-    );
-  }
-  return (
-    <section className="panel sources">
-      <h2>
-        <ShieldCheck />
-        {t("checks")}
-      </h2>
-      {item(view.notice, false)}
-      {(!view.selection || view.selection.crop === "potato") &&
-        item(view.disease, true)}
-      <a className="link" target="_blank" href={bulletin} rel="noreferrer">
-        {t("bulletin")}
-        <ArrowUpRight size={17} />
-      </a>
-    </section>
-  );
-}
 function Dashboard({ view, t, lang }: { view: View; t: T; lang: Lang }) {
   const low = nightLow(view.hours, demo ? demoTime : Date.now());
   const lowIndex = low ? view.hours.indexOf(low) : 0;
@@ -371,22 +322,8 @@ function Dashboard({ view, t, lang }: { view: View; t: T; lang: Lang }) {
           }}
           lang={lang}
         />
-        <Sources view={view} lang={lang} t={t} />
+        <Notices view={view} lang={lang} />
       </div>
-      <footer>
-        <span>
-          <Clock3 size={14} />
-          {view.stamp
-            ? t("updated") + " " + date(view.stamp, lang, true) + " IST"
-            : t("unavailable")}
-        </span>
-        <span>
-          {demo ? t("demo") : t("source")} ·{" "}
-          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-            Open-Meteo
-          </a>
-        </span>
-      </footer>
     </>
   );
 }
@@ -420,9 +357,12 @@ function FieldPicker({
   );
 }
 function App() {
-  const [lang, change] = useState<Lang>("en-IN"),
-    [selection, select] = useState(() => (demo ? original : savedSelection())),
-    [scenario, choose] = useState<Scenario>("watch");
+  const [lang, change] = useState<Lang>(initial.lang),
+    [selection, select] = useState({
+      district: initial.district,
+      crop: initial.crop,
+    }),
+    [scenario, choose] = useState<Scenario>(initial.scenario);
   const { district, crop } = selection;
   const state = districts[district].state;
   const index = languages.indexOf(lang);
@@ -440,18 +380,34 @@ function App() {
   const dialog = useRef<HTMLDialogElement>(null);
   document.documentElement.lang = lang;
   const t = labels(lang),
-    supported = !demo || (district === "ludhiana" && crop === "potato");
-  const remote = useOutlook(lang, !demo && supported, district, crop);
+    supported =
+      !demo || (district === original.district && crop === original.crop);
+  const href = links(lang, district, crop, scenario);
+  const activePath = href(page);
+  useEffect(() => {
+    document.title = t(page) + " · FrostShield Kisan";
+    if (window.location.pathname + window.location.search !== activePath)
+      history.replaceState(
+        history.state,
+        "",
+        activePath + window.location.hash,
+      );
+  }, [lang, activePath]);
+  const remote = useOutlook(lang, !demo && page !== "guide", district, crop);
   const view = supported ? (demo ? sample(scenario, lang) : remote.view) : null;
   const [opened, open] = useState(false);
   return (
     <>
+      <a className="skip" href="#content">
+        {t("skipTo")}
+      </a>
       <header>
         <div className="wrap bar">
-          <div className="brand">
+          <a className="brand" href={href("overview")}>
             <img src="/shield.svg" width="38" height="41" alt="" />
             FrostShield <b>Kisan</b>
-          </div>
+          </a>
+          <Navigation lang={lang} href={href} />
           <div className="language">
             {languages.map((l, i) => (
               <button
@@ -469,7 +425,7 @@ function App() {
               <Button
                 variant="outline"
                 className="alerts"
-                disabled={!supported || !view}
+                disabled={!supported || (page !== "guide" && !view)}
                 onClick={() => {
                   open(true);
                   dialog.current?.showModal();
@@ -482,126 +438,188 @@ function App() {
             )}
         </div>
       </header>
-      <main className="wrap">
-        {!demo ? (
-          <div className="field-choices">
-            <FieldPicker
-              title={t("stateLabel")}
-              value={state}
-              options={Object.fromEntries(
-                Object.entries(states).map(([k, v]) => [k, v[index]]),
-              )}
-              onSelect={(state) =>
-                select({ district: forState(state)[0], crop })
-              }
-            />
-            <FieldPicker
-              title={t("location")}
-              value={district}
-              options={Object.fromEntries(
-                forState(state).map((k) => [k, districts[k].name[index]]),
-              )}
-              onSelect={(district) => select({ district, crop })}
-            />
-            <FieldPicker
-              title={t("crop")}
-              value={crop}
-              options={Object.fromEntries(
-                Object.entries(crops).map(([k, v]) => [k, v[index]]),
-              )}
-              onSelect={(crop) => select({ district, crop })}
-            />
-            <span className="reach">
-              <MapPin size={16} />
-              {t("reach")}
-            </span>
-          </div>
+      <main className="wrap" id="content" tabIndex={-1}>
+        {page === "guide" ? (
+          <Guide lang={lang} href={href} />
         ) : (
-          <div className="tools">
-            <Select
-              title={t("location")}
-              icon={MapPin}
-              value={district}
-              set={(district) => select({ district, crop })}
-              options={["ludhiana", "agra"]}
-            />
-            <Select
-              title={t("crop")}
-              icon={Sprout}
-              value={crop}
-              set={(crop) => select({ district, crop })}
-              options={["potato", "wheat"]}
-            />
-            {demo && (
-              <div className="previewTools">
-                <span className="disclaimer">{t("banner")}</span>
-                <div className="simulation">
-                  <span>
-                    <FlaskConical size={15} />
-                    {t("demo")}
-                  </span>
-                  <Select
-                    title={t("scenario")}
-                    icon={ChevronDown}
-                    value={scenario}
-                    set={(x) => choose(x as Scenario)}
-                    options={[...scenarios]}
-                  />
-                </div>
+          <>
+            {!demo ? (
+              <div className="field-choices">
+                <FieldPicker
+                  title={t("stateLabel")}
+                  value={state}
+                  options={Object.fromEntries(
+                    Object.entries(states).map(([k, v]) => [k, v[index]]),
+                  )}
+                  onSelect={(state) =>
+                    select({ district: forState(state)[0], crop })
+                  }
+                />
+                <FieldPicker
+                  title={t("location")}
+                  value={district}
+                  options={Object.fromEntries(
+                    forState(state).map((k) => [k, districts[k].name[index]]),
+                  )}
+                  onSelect={(district) => select({ district, crop })}
+                />
+                <FieldPicker
+                  title={t("crop")}
+                  value={crop}
+                  options={Object.fromEntries(
+                    Object.entries(crops).map(([k, v]) => [k, v[index]]),
+                  )}
+                  onSelect={(crop) => select({ district, crop })}
+                />
+                <span className="reach">
+                  <MapPin size={16} />
+                  {t("reach")}
+                </span>
+              </div>
+            ) : (
+              <div className="tools">
+                <Select
+                  title={t("location")}
+                  icon={MapPin}
+                  value={district}
+                  set={(district) => select({ district, crop })}
+                  options={["ludhiana", "agra"]}
+                />
+                <Select
+                  title={t("crop")}
+                  icon={Sprout}
+                  value={crop}
+                  set={(crop) => select({ district, crop })}
+                  options={["potato", "wheat"]}
+                />
+                {demo && (
+                  <div className="previewTools">
+                    <span className="disclaimer">{t("banner")}</span>
+                    <div className="simulation">
+                      <span>
+                        <FlaskConical size={15} />
+                        {t("demo")}
+                      </span>
+                      <Select
+                        title={t("scenario")}
+                        icon={ChevronDown}
+                        value={scenario}
+                        set={(x) => choose(x as Scenario)}
+                        options={[...scenarios]}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        )}
-        {liveBuild && (
-          <div className="banner mode-switch">
-            <strong>{t(demo ? "demo" : "liveMode")}</strong>
-            {!demo && <span>{t("pilotLimits")}</span>}
-            <a href={demo ? "/" : "/?mode=demo"}>
-              {t(demo ? "liveMode" : "trySample")}
-            </a>
-          </div>
-        )}
-        {readOnly && (
-          <div className="banner">
-            <Info size={14} />
-            {t("textOnly")} · {t("source")} · Open-Meteo
-          </div>
-        )}
-        {supported ? (
-          view ? (
-            <Dashboard
-              key={lang + scenario + (view.cardId ?? "")}
-              view={view}
-              t={t}
-              lang={lang}
-            />
-          ) : (
-            <section className="panel empty" role="status">
-              {remote.failed ? (
+            {liveBuild && (
+              <div
+                className="banner mode-switch"
+                data-mode={demo ? "demo" : "live"}
+              >
+                <strong>
+                  {t(demo ? "demo" : "liveMode")}
+                  {readOnly && " · " + t("textOnly")}
+                </strong>
+                {!demo && <span>{t("pilotLimits")}</span>}
+                <a href={switchMode(page, lang)}>
+                  {t(demo ? "liveMode" : "trySample")}
+                </a>
+              </div>
+            )}
+            {supported ? (
+              view ? (
                 <>
-                  <p>{t("failure")}</p>
-                  <Button onClick={remote.reload}>{t("retry")}</Button>
+                  {page === "forecast" ? (
+                    <Forecast
+                      key={scenario}
+                      lang={lang}
+                      href={href}
+                      view={view}
+                    />
+                  ) : page === "advisories" ? (
+                    <Advisories
+                      key={lang + scenario + (view.cardId ?? "")}
+                      view={view}
+                      lang={lang}
+                      href={href}
+                    >
+                      {!readOnly && <Player view={view} t={t} lang={lang} />}
+                      <FieldCard view={view} lang={lang} />
+                    </Advisories>
+                  ) : (
+                    <Dashboard
+                      key={lang + scenario + (view.cardId ?? "")}
+                      view={view}
+                      t={t}
+                      lang={lang}
+                    />
+                  )}
+                  <footer>
+                    {!demo && (
+                      <span className="mobileCoverage">
+                        <MapPin size={14} />
+                        {t("reach")}
+                      </span>
+                    )}
+                    <span>
+                      <Clock3 size={14} />
+                      {view.stamp
+                        ? t("updated") +
+                          " " +
+                          date(view.stamp, lang, true) +
+                          " IST"
+                        : t("unavailable")}
+                    </span>
+                    <span>
+                      {demo ? t("demo") : t("source")} ·{" "}
+                      <a
+                        href="https://open-meteo.com/"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open-Meteo
+                      </a>
+                    </span>
+                  </footer>
                 </>
               ) : (
-                t("loading")
-              )}
-            </section>
-          )
-        ) : (
-          <section className="panel empty">
-            <Sprout />
-            <h1>{t("unsupported")}</h1>
-            <p>{t("only")}</p>
-            <Button
-              variant="outline"
-              className="alerts"
-              onClick={() => {
-                select(original);
-              }}
-            >
-              {t("reset")}
-            </Button>
-          </section>
+                <section className="panel empty" role="status">
+                  {remote.failed ? (
+                    <>
+                      <p>{t("failure")}</p>
+                      <Button onClick={remote.reload}>{t("retry")}</Button>
+                      <a
+                        className="link"
+                        href={bulletin}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {t("bulletin")}
+                      </a>
+                    </>
+                  ) : (
+                    t("loading")
+                  )}
+                </section>
+              )
+            ) : (
+              <section className="panel empty">
+                <Sprout />
+                <h1>{t("unsupported")}</h1>
+                <p>{t("only")}</p>
+                <Button
+                  variant="outline"
+                  className="alerts"
+                  onClick={() => {
+                    select(original);
+                  }}
+                >
+                  {t("reset")}
+                </Button>
+              </section>
+            )}
+          </>
         )}
       </main>
       <dialog

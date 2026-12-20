@@ -802,7 +802,7 @@ h2 svg {
 }
 .sources article {
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
   gap: 15px;
   align-items: center;
   padding: 20px 0;
