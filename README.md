@@ -64,6 +64,6 @@ The public simulation uses bundled data and recorded MP3s. The AWS weather endpo
 
 ## Team review
 
-Member 1 owns weather and AWS integration. Member 2 owns verified advisories, speech and delivery. Member 3 owns the interface, browser tests and presentation. Review farmer-ui, app-integration and demo-docs in that order. Keep test resources separate from live subscriptions. Retest the merged revision before submission.
+Member 1 owns weather and AWS integration. Member 2 owns verified advisories, speech and delivery. Member 3 owns the interface, browser tests and presentation. The pilot-integration branch combines the existing main branch with the coordinate guard (#7), saved cards (#8), the read-only advisory route (9adb026) and dashboard (#9). Review these changes together. Use the [integration checks](docs/verification.md) to distinguish the local build from the hosted demo. Keep test resources separate from live subscriptions. Retest the merged revision before submission.
 
 See [sources and credits](docs/research/sources.md), [mobile screen](docs/screenshots/phone.png), [saved card](docs/screenshots/offline.png) and [English captions](docs/demo.srt).

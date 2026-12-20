@@ -27,6 +27,13 @@ Resources:
   WeatherApi:
     Type: AWS::Serverless::HttpApi
     Properties:
+      DisableExecuteApiEndpoint: true
+      DefinitionBody:
+        openapi: '3.0.1'
+        info:
+          title: FrostShield pilot
+          version: '1.0'
+        paths: {}
       CorsConfiguration:
         AllowOrigins:
           - !Ref WebOrigin
@@ -84,4 +91,5 @@ Resources:
       RetentionInDays: 3
 Outputs:
   BaseUrl:
+    Description: Disabled execute-api URL for identification only
     Value: !Sub 'https://${WeatherApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'

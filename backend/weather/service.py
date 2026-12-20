@@ -11,7 +11,8 @@ from botocore.exceptions import ClientError
 from . import provider
 
 LOG = logging.getLogger(__name__)
-KEY = {"pk": "live#ludhiana#forecast-v1"}
+# v1 snapshots were labelled before grid coordinates were checked.
+KEY = {"pk": "live#ludhiana#forecast-v2"}
 FRESH_FOR = timedelta(minutes=15)
 BACKOFF_SECONDS = 60
 INVALID = (ValueError, TypeError, KeyError, OverflowError)

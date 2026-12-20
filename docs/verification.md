@@ -1,5 +1,14 @@
 # Verification record
 
+## Pilot integration · 20 December 2026
+
+The combined revision passed 117 Python tests and 16 Chrome tests, both frontend builds, CloudFormation lint and a local SAM build. The translated template contained all three GET routes and disabled the default execute-api endpoint. No stack update was performed.
+
+- **Location** · The 15 km guard accepts a synthetic point at 14.99 km and rejects one at 15.01 km. It catches gross routing errors such as Agra. It cannot verify field-level conditions. The new cache key prevents unverified v1 data from being reused during an outage.
+- **Connected preview** · Open-Meteo supplied 48 hours with a shared fetch time of 09:00:25 IST across English, Hindi and Telugu. The saved Telugu text matched after an offline reload. The local handler used an emulated DynamoDB table.
+- **Recording** · The December 18 recording and captions show the hosted simulation. Use the local build for the new interface, time-lapse and offline demo. CloudWatch and DynamoDB measurements below came from the earlier AWS test.
+
+
 ## Field interface · 19 December 2026
 
 The production build and 16 Chrome tests passed. The four additional checks exercise the time-lapse controls, the relationship between the selected hour and the illustration, 320-pixel reduced-motion layouts in all three languages and offline voice playback when artwork fails. On a phone-width viewport the read-only local server returned the same 48-hour forecast timestamp in each language. The saved Telugu text matched the connected response after disabling browser network access. No deployment or notification was triggered.

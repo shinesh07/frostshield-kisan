@@ -248,6 +248,21 @@ def test_wrong_point_cannot_replace_valid_weather(table, change):
     assert json.loads(table.get_item(Key=service.KEY)["Item"]["snapshot"]) == old
 
 
+@pytest.mark.parametrize("distance_km,expected", [(14.99, "fresh"), (15.01, "unavailable")])
+def test_pilot_grid_boundary(table, distance_km, expected):
+    data = payload()
+    data.update(latitude=provider.LATITUDE + distance_km / 111.2, longitude=provider.LONGITUDE)
+    assert at(table, START, lambda: data)["status"] == expected
+
+
+def test_pre_validation_snapshot_is_never_reused(table):
+    old = provider.normalize(payload(), START)
+    table.put_item(Item={"pk": "live#ludhiana#forecast-v1", "snapshot": json.dumps(old)})
+    assert at(table, START, throttled) == service.unavailable()
+    later = START + timedelta(minutes=2)
+    assert at(table, later, lambda: payload(later))["status"] == "fresh"
+
+
 def test_missing_coordinates_cold_start(table):
     data = payload()
     del data["latitude"]

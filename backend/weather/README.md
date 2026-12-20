@@ -14,7 +14,7 @@ PYTHONPATH=backend python -m pytest tests/backend -q
 cfn-lint -t infra/weather.yaml
 ```
 
-With the AWS SAM CLI and Make installed, build with `sam build --template-file infra/weather.yaml`. The Makefile packages api, weather and advisories. Lambda supplies boto3 and mounts the content layer at /opt, configured via FROST_CONTENT_ROOT. The template requires a WebOrigin parameter for CORS and supplies WEATHER_TABLE_NAME from the provisioned table. Use the BaseUrl output after a separate deployment.
+With the AWS SAM CLI and Make installed, build with `sam build --template-file infra/weather.yaml`. The Makefile packages api, weather and advisories. Lambda supplies boto3 and mounts the content layer at /opt, configured via FROST_CONTENT_ROOT. The template requires a WebOrigin parameter for CORS and supplies WEATHER_TABLE_NAME from the provisioned table. The [SAM HTTP API](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-httpapi.html) disables the default public endpoint. BaseUrl identifies that disabled endpoint. Use the local preview for connected tests.
 
 ## API behaviour
 
@@ -27,7 +27,7 @@ With the AWS SAM CLI and Make installed, build with `sam build --template-file i
 
 [Open-Meteo](https://open-meteo.com/en/docs) reports the model grid centre, which can differ from the requested coordinates. The pilot rejects missing or nonnumeric coordinates and cells more than 15 km from the configured point. This is a routing sanity check, not a measure of forecast accuracy or farm coverage. A failed check preserves the previous snapshot. A cache with the wrong point or provider is discarded.
 
-One live record uses string partition key pk = live#ludhiana#forecast-v1. Never point a simulation at this table. A conditional update gives one caller a 60-second refresh lease and limits retries after errors. Simultaneous requests may see the previous snapshot or unavailable during a cold refresh. A late writer cannot displace a newer lease holder.
+One live record uses string partition key pk = live#ludhiana#forecast-v2. The first refresh starts cold because v1 snapshots lack grid validation. If the provider is down, the app reports unavailable weather until the first validated response arrives. Never point a simulation at this table. A conditional update gives one caller a 60-second refresh lease and limits retries after errors. Simultaneous requests may see the previous snapshot or unavailable during a cold refresh. A late writer cannot displace a newer lease holder.
 
 The service validates hourly arrays, units, timestamps and values before replacing the snapshot. It reuses a successful response for up to 15 minutes, refreshing sooner if the next hour changes. Saved responses keep fetchedAt and drop elapsed hours. The last hour marks the end of usable coverage. During integration, only fresh results with a complete horizon may feed an independent watch. An official warning has its own validity.
 
