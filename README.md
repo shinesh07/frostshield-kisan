@@ -1,8 +1,8 @@
 # FrostShield Kisan
 
-**[Try the public simulation on AWS Amplify](https://demo.d3bdd5zol5ixd0.amplifyapp.com/)** · [Architecture](docs/architecture/pilot.svg) · [Verification](docs/verification.md) · [Submission writeup](docs/submission.md)
+**[Live pilot](https://demo.d3bdd5zol5ixd0.amplifyapp.com/)** · [Simulation](https://demo.d3bdd5zol5ixd0.amplifyapp.com/?mode=demo) · [Architecture](docs/architecture/pilot.svg) · [Verification](docs/verification.md) · [Submission writeup](docs/submission.md)
 
-A potato grower in Ludhiana needs to know whether a cold night has prompted an official warning. This mobile pilot separates a possible frost watch from official guidance and reads a sample alert in English, Hindi and Telugu.
+A potato grower in Ludhiana needs to know whether a cold night has prompted an official warning. This mobile pilot separates a possible frost watch from official guidance and reads the latest card in English, Hindi and Telugu.
 
 ![Simulated Ludhiana frost watch and hourly forecast](docs/screenshots/home.png)
 
@@ -61,15 +61,19 @@ Deploy only the **contents** of frontend/dist to a manual Amplify hosting branch
 
 ## Integration boundary
 
-The public simulation uses bundled data and recorded MP3s. The AWS weather endpoint is disabled. The combined server changes have only been tested locally. The regular browser test suite uses contract examples.
+Amplify opens the live Ludhiana potato pilot. The weather service retrieves Open-Meteo forecasts on demand. An offline live copy stores expiring text in the selected language. Select **Explore simulation** to see example alerts, play sample audio and preview email separately. The video shows that earlier simulation release.
 
+- Use `PublicAccess=on` for the public SAM stack with `WebOrigin` set to the exact Amplify origin. The default is off. Disabling the gateway alone does not stop the scheduled worker.
+- For a connected build, set `VITE_MODE=live`, `VITE_API_BASE_URL` to the API origin and both `VITE_READ_ONLY` and `VITE_DEVICE_ONLY` to false. Only the server reads the encrypted parameter `/frostshield/live/sarvam`. Signed audio links expire within five minutes. Supported devices can use local speech if cloud generation is unavailable.
+- The app requests audio on demand. Each day in India the service allows up to 60 synthesis attempts, with three per card. Cached playback does not consume this allowance. SNS confirmation requests are limited to 20 per day, three per source IP and one per address. Short-lived hashed counters use DynamoDB TTL. These limits do not cap AWS bills.
+- A scheduled worker checks [reviewed bulletins](content/sources/README.md) every 15 minutes. Catalogue changes require a content layer deployment. Only valid alerts for confirmed subscribers can be delivered. SNS handles confirmation and unsubscribe. The pilot has no automatic bulletin ingestion or validated frost prediction model.
 - For the [read-only server](backend/weather/README.md), set VITE_MODE=live, VITE_READ_ONLY=true and VITE_API_BASE_URL to the HTTPS API origin at build time. Allow the frontend origin in CORS. The local launcher supplies these settings automatically for loopback HTTP.
 - The client checks [shared response schemas](contracts/schemas), mode, language, coverage and freshness. It does not send a simulation token or silently substitute fixtures after a live failure.
-- The local server adds GET /api/advisory to the forecast and health routes. Enabling interactive delivery still requires private audio renewal, subscription confirmation, protected simulation controls and versioned email links.
+- The public API serves health, forecast, advisory, audio and subscription routes. There is no public simulation or send-mail route.
 - [Weather branch](https://github.com/shinesh07/frostshield-kisan/tree/weather-api) · [Advisory and voice branch](https://github.com/shinesh07/frostshield-kisan/tree/voice-email) · [API agreement](contracts/README.md)
 
 ## Team review
 
-Member 1 owns weather and AWS integration. Member 2 owns verified advisories, speech and delivery. Member 3 owns the interface, browser tests and presentation. [PR #10](https://github.com/shinesh07/frostshield-kisan/pull/10) merged the redesigned interface, saved cards and forecast checks. Amplify hosts the simulation only. See the [verification record](docs/verification.md) for the separate AWS tests.
+Member 1 owns weather and AWS integration. Member 2 owns verified advisories, speech and delivery. Member 3 owns the interface, browser tests and presentation. [PR #10](https://github.com/shinesh07/frostshield-kisan/pull/10) merged the redesigned interface, saved cards and forecast checks. The live pilot and simulation share an Amplify site. See the [verification record](docs/verification.md) for the separate AWS tests.
 
 See [sources and credits](docs/research/sources.md), [mobile screen](docs/screenshots/phone.png), [saved card](docs/screenshots/offline.png) and [English captions](docs/demo.srt).

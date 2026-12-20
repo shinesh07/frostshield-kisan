@@ -38,7 +38,9 @@ export type View = {
   expires?: string;
   refresh?: number;
 };
-export const demo = import.meta.env.VITE_MODE !== "live";
+export const liveBuild = import.meta.env.VITE_MODE === "live";
+export const demo =
+  !liveBuild || new URLSearchParams(location.search).get("mode") === "demo";
 export const bulletin =
   "https://mausam.imd.gov.in/responsive/agromet_adv_ser_district_current_lo.php";
 export const demoTime = Date.parse("2026-12-18T21:00:00+05:30");

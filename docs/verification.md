@@ -1,5 +1,9 @@
 # Verification record
 
+## Live pilot · 20 December 2026
+
+Amplify deployment 4 opens the live pilot. The recording below predates activation. In mobile Chrome, English, Hindi and Telugu each displayed 48 forecast hours and played private MP3 audio. Telugu text reloaded offline. The sample warning at `/?mode=demo` made no API calls. The API accepted the Amplify preflight and rejected an invalid subscription. A worker check suppressed all three languages without current verified notices. No new email receipt was tested. Local checks passed 119 Python and 16 Chrome tests.
+
 ## Amplify release · 20 December 2026
 
 Deployment 2 published the simulation from ca3d196 after PR #10 merged. Chrome exercised time-lapse, saved a card, disconnected, reloaded and played all three recordings offline. After reconnecting, the browser displayed the simulated warning and email preview. No API requests or form submissions were observed. API Gateway reported the default endpoint disabled before and after deployment.

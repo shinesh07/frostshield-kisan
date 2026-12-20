@@ -1,6 +1,6 @@
 # Ludhiana forecast service
 
-This branch implements the forecast, health and advisory reads in the [shared contract](../../contracts/README.md). The SAM template defines an HTTP API, a Python 3.13 Lambda, a content layer and one on-demand DynamoDB table. The service has no delivery routes.
+This branch implements the forecast, health and advisory reads in the [shared contract](../../contracts/README.md). The SAM template also includes separate delivery and scheduled alert functions. See the [deployment notes](../../README.md#integration-boundary).
 
 ## Local verification
 
@@ -14,7 +14,7 @@ PYTHONPATH=backend python -m pytest tests/backend -q
 cfn-lint -t infra/weather.yaml
 ```
 
-With the AWS SAM CLI and Make installed, build with `sam build --template-file infra/weather.yaml`. The Makefile packages api, weather and advisories. Lambda supplies boto3 and mounts the content layer at /opt, configured via FROST_CONTENT_ROOT. The template requires a WebOrigin parameter for CORS and supplies WEATHER_TABLE_NAME from the provisioned table. The [SAM HTTP API](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-httpapi.html) disables the default public endpoint. BaseUrl identifies that disabled endpoint. Use the local preview for connected tests.
+With the AWS SAM CLI and Make installed, build with `sam build --template-file infra/weather.yaml`. The Makefile packages api, weather and advisories. Lambda supplies boto3 and mounts the content layer at /opt, configured via FROST_CONTENT_ROOT. The template requires a WebOrigin parameter for CORS and supplies WEATHER_TABLE_NAME from the provisioned table. The [SAM HTTP API](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-httpapi.html) defaults to private access. PublicAccess=on enables the default endpoint at BaseUrl. Use the local preview for connected tests.
 
 ## API behaviour
 
