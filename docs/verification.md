@@ -1,5 +1,17 @@
 # Verification record
 
+## Four-page review after PR 14 · 20 December 2026
+
+The review branch starts at `f722ea2`. The default simulation build and read-only connected build passed the dependency notice check and production build. All 126 Python tests, 24 Chrome tests and CloudFormation lint passed. Regression checks cover regional test email labels in all three languages, switching between live and demo without losing a saved live card, district and crop routing, the night filter, temperature shortcuts, CSV contents and offline navigation.
+
+With the [connected preview](../README.md#local-connected-preview) running, `node scripts/check-connected.cjs --all-fields` verified 48 fresh hours for each of 240 district, crop and language combinations. Ten district forecasts were shared across crops and languages. The check compared the displayed timestamps, temperatures and advisory text to API responses, saved the Telugu card and reopened it offline from the guide. This used the local handler, Open-Meteo and Moto storage.
+
+Automated Chrome checks found no page errors, horizontal overflow or axe accessibility violations in 56 page and viewport combinations across both builds, from 320 to 1440 pixels wide. These checks cover the initial views. Native-device and fluent-speaker reviews remain useful.
+
+The previously published Amplify site returned 48 fresh Ludhiana hours. The warning simulation made no additional advisory requests. The four-page changes remain pending review. No deployment, live subscription, farmer email or cloud speech request was made during these checks.
+
+[Screens and local walkthrough](../README.md#four-page-review)
+
 ## Regional rollout · 20 December 2026
 
 Each district returned 48 fresh hours through the public API. Automated checks covered all 240 district, crop and language combinations, separate cache keys and distinct SNS audiences. The regional opt-in test used an emulated topic. On Amplify, Chrome switched from Ludhiana to Guntur to Kurnool, remembered groundnut after a reload, played all three cloud recordings and restored the saved Telugu text offline. No live email was sent. The earlier video demonstrates the Ludhiana potato simulation.

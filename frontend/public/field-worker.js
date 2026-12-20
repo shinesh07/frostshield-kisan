@@ -1,5 +1,6 @@
 // Opt-in navigation fallback. Never intercept API, audio or subscription calls.
 const copyKey = "/saved-card";
+const pages = new Set(["/", "/forecast/", "/advisories/", "/guide/"]);
 const readCopy = async () => {
   const cache = await caches.open("frostshield-field-v1");
   return cache.match(copyKey);
@@ -18,7 +19,7 @@ self.addEventListener("fetch", (event) => {
         (copy) => copy || Response.redirect(self.location.origin),
       ),
     );
-  } else if (url.pathname === "/" || url.pathname === "/index.html") {
+  } else if (pages.has(url.pathname.replace(/(?:\/index\.html|\/)?$/, "/"))) {
     event.respondWith(
       fetch(req).catch(async () => (await readCopy()) || Response.error()),
     );

@@ -1,3 +1,4 @@
+import { pageCopy } from "./pages/strings";
 export const languages = ["en-IN", "hi-IN", "te-IN"] as const;
 export type Lang = (typeof languages)[number];
 const copy = {
@@ -15,6 +16,7 @@ const copy = {
     "पायलट · सिर्फ़ जाँचे हुए बुलेटिन। ताज़ा चेतावनी के लिए IMD देखें।",
     "పైలట్ · సమీక్షించిన సూచనలు మాత్రమే. తాజా హెచ్చరికల కోసం IMD చూడండి.",
   ],
+  ...pageCopy,
   disconnected: ["Offline", "ऑफ़लाइन", "ఆఫ్‌లైన్"],
   savedWarning: [
     "Saved information. Reconnect to check for updates.",

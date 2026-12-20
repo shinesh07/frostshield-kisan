@@ -1,8 +1,9 @@
-import { place } from "./regions";
+import { original, place } from "./regions";
 import { labels, languages, type Lang } from "../text";
 import { date, nightLow } from "./night";
 import { demo, demoTime, sample, type View } from "./outlook";
 import template from "./field.html?raw";
+import { links } from "./links";
 
 export const cacheName = "frostshield-field-v1";
 export const copyKey = "/saved-card";
@@ -13,6 +14,9 @@ export async function savedCardFor(view: View, signal: AbortSignal) {
   const copy = await cache.match(copyKey);
   if (!copy || signal.aborted) return;
   const h = copy.headers;
+  // Browsing sample alerts must not erase a saved live field. An explicit
+  // save still replaces the single copy, and its own expiry remains in force.
+  if (demo && h.get("X-Field-Mode") === "live") return;
   const sameCard = h.get("X-Field-ID") === (view.cardId || view.scenario);
   // Live data changes invalidate an older snapshot, even before its timer.
   if (
@@ -95,6 +99,12 @@ export async function saveFieldCard(
           : "",
         expired: t("expiredCopy"),
         refresh: t("refresh"),
+        refreshUrl: links(
+          language,
+          (card.selection ?? original).district,
+          (card.selection ?? original).crop,
+          view.scenario,
+        )("overview"),
         remove: t("remove"),
         removed: t("removed"),
         play: t("play"),
