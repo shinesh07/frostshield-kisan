@@ -144,6 +144,7 @@ Resources:
         Variables:
           FROST_CONTENT_ROOT: /opt
           WEATHER_TABLE_NAME: !Ref WeatherCache
+          REGIONAL_PREFIX: !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${AWS::StackName}-region-'
           TOPIC_EN: !Ref TopicEN
           TOPIC_HI: !Ref TopicHI
           TOPIC_TE: !Ref TopicTE
@@ -160,8 +161,11 @@ Resources:
               Action: dynamodb:UpdateItem
               Resource: !GetAtt UsageLimits.Arn
             - Effect: Allow
+              Action: sns:CreateTopic
+              Resource: !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${AWS::StackName}-region-*'
+            - Effect: Allow
               Action: sns:Subscribe
-              Resource: [!Ref TopicEN, !Ref TopicHI, !Ref TopicTE]
+              Resource: [!Ref TopicEN, !Ref TopicHI, !Ref TopicTE, !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${AWS::StackName}-region-*']
               Condition:
                 StringEquals:
                   sns:Protocol: email
@@ -215,6 +219,7 @@ Resources:
         Variables:
           FROST_CONTENT_ROOT: /opt
           WEATHER_TABLE_NAME: !Ref WeatherCache
+          REGIONAL_PREFIX: !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${AWS::StackName}-region-'
           TOPIC_EN: !Ref TopicEN
           TOPIC_HI: !Ref TopicHI
           TOPIC_TE: !Ref TopicTE
@@ -226,7 +231,7 @@ Resources:
               Resource: !GetAtt WeatherCache.Arn
             - Effect: Allow
               Action: [sns:ListSubscriptionsByTopic, sns:Publish]
-              Resource: [!Ref TopicEN, !Ref TopicHI, !Ref TopicTE]
+              Resource: [!Ref TopicEN, !Ref TopicHI, !Ref TopicTE, !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${AWS::StackName}-region-*']
       Events:
         CheckAlerts:
           Type: Schedule

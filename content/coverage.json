@@ -1,0 +1,31 @@
+{
+  "states": {
+    "punjab": ["Punjab","पंजाब","పంజాబ్"],
+    "haryana": ["Haryana","हरियाणा","హరియాణా"],
+    "uttar-pradesh": ["Uttar Pradesh","उत्तर प्रदेश","ఉత్తరప్రదేశ్"],
+    "telangana": ["Telangana","तेलंगाना","తెలంగాణ"],
+    "andhra-pradesh": ["Andhra Pradesh","आंध्र प्रदेश","ఆంధ్రప్రదేశ్"]
+  },
+  "districts": {
+    "ludhiana": {"state":"punjab","name":["Ludhiana","लुधियाना","లుధియానా"],"lat":30.901,"lon":75.8573},
+    "jalandhar": {"state":"punjab","name":["Jalandhar","जालंधर","జలంధర్"],"lat":31.32556,"lon":75.57917},
+    "karnal": {"state":"haryana","name":["Karnal","करनाल","కర్నాల్"],"lat":29.69197,"lon":76.98448},
+    "hisar": {"state":"haryana","name":["Hisar","हिसार","హిసార్"],"lat":29.15394,"lon":75.72294},
+    "agra": {"state":"uttar-pradesh","name":["Agra","आगरा","ఆగ్రా"],"lat":27.18333,"lon":78.01667},
+    "meerut": {"state":"uttar-pradesh","name":["Meerut","मेरठ","మీరట్"],"lat":28.98002,"lon":77.70636},
+    "karimnagar": {"state":"telangana","name":["Karimnagar","करीमनगर","కరీంనగర్"],"lat":18.43915,"lon":79.12856},
+    "nizamabad": {"state":"telangana","name":["Nizamabad","निज़ामाबाद","నిజామాబాద్"],"lat":18.67154,"lon":78.0988},
+    "guntur": {"state":"andhra-pradesh","name":["Guntur","गुंटूर","గుంటూరు"],"lat":16.29974,"lon":80.45729},
+    "kurnool": {"state":"andhra-pradesh","name":["Kurnool","कर्नूल","కర్నూలు"],"lat":15.82887,"lon":78.03602}
+  },
+  "crops": {
+    "potato":["Potato","आलू","బంగాళాదుంప"],
+    "wheat":["Wheat","गेहूँ","గోధుమ"],
+    "mustard":["Mustard","सरसों","ఆవాలు"],
+    "chickpea":["Chickpea","चना","శనగ"],
+    "tomato":["Tomato","टमाटर","టమాటా"],
+    "peas":["Peas","मटर","బఠానీ"],
+    "paddy":["Paddy","धान","వరి"],
+    "groundnut":["Groundnut","मूँगफली","వేరుశనగ"]
+  }
+}

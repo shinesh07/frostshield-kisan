@@ -191,7 +191,7 @@ def request(path, district=None):
         ("Ludhiana", 400),
         ("a" * 65, 400),
         ("ludhiana,agra", 400),
-        ("agra", 404),
+        ("unknown", 404),
     ],
 )
 def test_input_validation_before_storage(district, code):
@@ -342,7 +342,7 @@ def test_connected_read(table, monkeypatch, lang):
 
 def test_advisory_validation_precedes_weather(monkeypatch):
     monkeypatch.setattr(handler, "weather_table", unexpected)
-    for district, crop in [("agra", "potato"), ("ludhiana", "wheat")]:
+    for district, crop in [("unknown", "potato"), ("ludhiana", "unknown")]:
         code, card = advisory(district, crop)
         assert code == 200 and card["coverage"] == "unsupported"
     assert advisory(crop="!")[0] == 400
@@ -412,7 +412,7 @@ def test_live_confirmation_limits(table, monkeypatch):
     }
     assert live.handler({**event, "headers": {}}, None)["statusCode"] == 403
     assert (
-        live.handler({**event, "body": json.dumps({**data, "crop": "wheat"})}, None)[
+        live.handler({**event, "body": json.dumps({**data, "crop": "unknown"})}, None)[
             "statusCode"
         ]
         == 400
@@ -443,4 +443,89 @@ def test_live_audio_scope_and_quota(table, monkeypatch):
     query["cardId"] = live.current("te-IN", now)["cardId"]
     assert live.handler(event, None)["statusCode"] == 200
     query["language"] = "en-IN"
+    assert live.handler(event, None)["statusCode"] == 404
+
+
+def test_regional_forecast_cache_and_playback(table):
+    from advisories.regions import DISTRICTS, point
+    from api import live
+
+    now = datetime.now(provider.IST)
+    for slug, region in DISTRICTS.items():
+        raw = {**payload(now), "latitude": region["lat"], "longitude": region["lon"]}
+        fresh = service.forecast(table, lambda raw=raw: raw, lambda: now, district=slug)
+        assert fresh["point"] == point(slug)
+        assert service.forecast(table, unexpected, lambda: now, district=slug) == fresh
+        assert live.current("te-IN", now, slug, "groundnut")["forecast"] == fresh
+    assert table.scan()["Count"] == 10
+    for slug in DISTRICTS:
+        later = now + timedelta(minutes=20)
+        saved = service.forecast(
+            table, throttled, lambda later=later: later, district=slug
+        )
+        assert saved["point"] == point(slug) and saved["status"] == "saved"
+    with pytest.raises(ValueError):
+        provider.normalize(payload(now), now, "kurnool")
+
+
+def test_topics_do_not_mix_recipients(monkeypatch):
+    from advisories.regions import CROPS, DISTRICTS
+    from api.live import topics
+
+    monkeypatch.setenv(
+        "REGIONAL_PREFIX", "arn:aws:sns:ap-south-1:000000000000:pilot-region-"
+    )
+    for language in ("EN", "HI", "TE"):
+        monkeypatch.setenv("TOPIC_" + language, language)
+    names = [topic for d in DISTRICTS for c in CROPS for topic in topics(d, c).values()]
+    assert len(names) == len(set(names)) == 240
+    with pytest.raises(ValueError):
+        topics("unknown", "groundnut")
+
+
+def test_regional_opt_in_is_scoped_and_audio_rejects_other_crops(table, monkeypatch):
+    from api import live
+
+    sns = boto3.client("sns")
+    account = boto3.client("sts").get_caller_identity()["Account"]
+    monkeypatch.setenv("WEB_ORIGIN", "https://demo.example")
+    monkeypatch.setenv("LIMIT_TABLE", "Weather")
+    monkeypatch.setenv(
+        "REGIONAL_PREFIX", f"arn:aws:sns:ap-south-1:{account}:pilot-region-"
+    )
+    data = {
+        "email": "test@example.invalid",
+        "district": "guntur",
+        "crop": "paddy",
+        "language": "te-IN",
+    }
+    event = {
+        "requestContext": {
+            "http": {
+                "method": "POST",
+                "path": "/api/subscribe",
+                "sourceIp": "192.0.2.17",
+            }
+        },
+        "headers": {
+            "origin": "https://demo.example",
+            "content-type": "application/json",
+        },
+        "body": json.dumps(data),
+    }
+    assert live.handler(event, None)["statusCode"] == 202
+    assert [topic["TopicArn"] for topic in sns.list_topics()["Topics"]] == [
+        live.topics("guntur", "paddy")["te-IN"]
+    ]
+    assert len(sns.list_subscriptions()["Subscriptions"]) == 1
+    card = live.current("te-IN", datetime.now(provider.IST), "guntur", "paddy")
+    event = {
+        "requestContext": {"http": {"method": "GET", "path": "/api/audio"}},
+        "queryStringParameters": {
+            "district": "guntur",
+            "crop": "wheat",
+            "language": "te-IN",
+            "cardId": card["cardId"],
+        },
+    }
     assert live.handler(event, None)["statusCode"] == 404

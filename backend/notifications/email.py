@@ -5,6 +5,7 @@ import re
 from uuid import uuid4
 
 from advisories.cards import KINDS, LANGUAGES, words
+from advisories.regions import CROPS, DISTRICTS, supported
 from advisories.validity import eligible_signals
 from botocore.exceptions import BotoCoreError, ClientError
 
@@ -12,7 +13,7 @@ from .delivery import DynamoDeliveryStore
 
 
 def subscribe(sns, live_topics, *, email, language, district, crop):
-    if (district, crop) != ("ludhiana", "potato") or language not in LANGUAGES:
+    if not supported(district, crop) or language not in LANGUAGES:
         raise ValueError("Unsupported selection")
     if (
         not isinstance(email, str)
@@ -39,6 +40,9 @@ def message(card, base_url):
     elif card["lateBlightAdvisory"]["status"] == "current":
         title = "blightSubject"
     subject = prefix + "FrostShield · " + labels[title]
+    if (card["district"], card["crop"]) != ("ludhiana", "potato"):
+        i = LANGUAGES.index(card["language"])
+        subject = f"FrostShield · {DISTRICTS[card['district']]['name'][i]} · {CROPS[card['crop']][i]}"
     lines = [card["displayText"]]
     if card["mode"] == "test":
         return subject, lines[0]

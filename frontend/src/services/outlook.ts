@@ -1,3 +1,4 @@
+import type { Selection } from "./regions";
 import { labels, type Lang } from "../text";
 import transcripts from "../transcripts.json";
 export const scenarios = [
@@ -26,6 +27,8 @@ export type Bulletin = {
   issuer?: string | null;
 };
 export type View = {
+  selection?: Selection;
+  language?: Lang;
   hours: Hour[];
   stamp?: string;
   scenario: Scenario;

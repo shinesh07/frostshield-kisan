@@ -2,9 +2,23 @@
 
 **[Live pilot](https://demo.d3bdd5zol5ixd0.amplifyapp.com/)** · [Simulation](https://demo.d3bdd5zol5ixd0.amplifyapp.com/?mode=demo) · [Architecture](docs/architecture/pilot.svg) · [Verification](docs/verification.md) · [Submission writeup](docs/submission.md)
 
-A potato grower in Ludhiana needs to know whether a cold night has prompted an official warning. This mobile pilot separates a possible frost watch from official guidance and reads the latest card in English, Hindi and Telugu.
+Choose a state, district and crop to see the next 48 hours of weather in English, Hindi or Telugu. The site remembers your district and crop on this device. Changing state selects its first district. Check the district before saving a card or requesting emails.
 
-![Simulated Ludhiana frost watch and hourly forecast](docs/screenshots/home.png)
+![Live Kurnool groundnut outlook](docs/screenshots/regional.png)
+
+## Regional coverage
+
+| State | Districts |
+| --- | --- |
+| Punjab | Ludhiana, Jalandhar |
+| Haryana | Karnal, Hisar |
+| Uttar Pradesh | Agra, Meerut |
+| Telangana | Karimnagar, Nizamabad |
+| Andhra Pradesh | Guntur, Kurnool |
+
+All ten districts support potato, wheat, mustard, chickpea, tomato, peas, paddy and groundnut. A district uses one representative weather point for all eight crops. The selected crop determines which reviewed notices can appear, what is read aloud, and the email audience. The late-blight panel applies only to potato. Coverage does not mean a crop is locally recommended or has a current verified notice.
+
+[Telugu mobile view](docs/screenshots/regional-te.png) · [District coordinates and translations](content/coverage.json)
 
 ## Try the redesigned demo
 
@@ -32,7 +46,7 @@ With the server running, use `node scripts/check-connected.cjs` in a second term
 1. Play the alert. Switch languages to hear the same simulated night in Hindi or Telugu. Changing the selection stops the old recording.
 2. Choose 12, 24 or 48 hours. Tap the temperature graph or use the arrow keys to inspect humidity, wind and cloud cover for each hour.
 3. Try a warning upgrade, saved data or a weather outage in the simulation selector. Check the separate frost and late-blight notices. Follow the [IMD district bulletin link](https://mausam.imd.gov.in/responsive/agromet_adv_ser_district_current_lo.php) for official information.
-4. Open the email preview. No email is collected or sent on the public site. Select Agra or wheat to see the coverage boundary.
+4. Open the email preview. The simulation cannot subscribe or send. It illustrates the original Ludhiana potato case. Switch to Live weather for the full catalogue.
 
 The example starts at 21:00 IST on 18 December 2026. All plotted data and warnings are synthetic. Use official, current sources for real decisions. A missing notice is no assurance of safety.
 
@@ -61,12 +75,12 @@ Deploy only the **contents** of frontend/dist to a manual Amplify hosting branch
 
 ## Integration boundary
 
-Amplify opens the live Ludhiana potato pilot. The weather service retrieves Open-Meteo forecasts on demand. An offline live copy stores expiring text in the selected language. Select **Explore simulation** to see example alerts, play sample audio and preview email separately. The video shows that earlier simulation release.
+Amplify opens the regional pilot, defaulting to Ludhiana and potato. The weather service retrieves Open-Meteo forecasts on demand. An offline live copy stores expiring text in the selected language. Select **Explore simulation** to see example alerts, play sample audio and preview email separately. The video shows that earlier simulation release.
 
 - Use `PublicAccess=on` for the public SAM stack with `WebOrigin` set to the exact Amplify origin. The default is off. Disabling the gateway alone does not stop the scheduled worker.
 - For a connected build, set `VITE_MODE=live`, `VITE_API_BASE_URL` to the API origin and both `VITE_READ_ONLY` and `VITE_DEVICE_ONLY` to false. Only the server reads the encrypted parameter `/frostshield/live/sarvam`. Signed audio links expire within five minutes. Supported devices can use local speech if cloud generation is unavailable.
 - The app requests audio on demand. Each day in India the service allows up to 60 synthesis attempts, with three per card. Cached playback does not consume this allowance. SNS confirmation requests are limited to 20 per day, three per source IP and one per address. Short-lived hashed counters use DynamoDB TTL. These limits do not cap AWS bills.
-- A scheduled worker checks [reviewed bulletins](content/sources/README.md) every 15 minutes. Catalogue changes require a content layer deployment. Only valid alerts for confirmed subscribers can be delivered. SNS handles confirmation and unsubscribe. The pilot has no automatic bulletin ingestion or validated frost prediction model.
+- A scheduled worker checks [reviewed bulletins](content/sources/README.md) every 15 minutes. Catalogue changes require a content layer deployment. Only valid alerts for confirmed subscribers can be delivered. SNS handles confirmation and unsubscribe. Existing Ludhiana potato topics remain intact. Other district, crop and language combinations use separate topics created on first opt-in. They persist outside CloudFormation. Review their subscriptions separately when retiring the stack. The pilot has no automatic bulletin ingestion or validated frost prediction model.
 - For the [read-only server](backend/weather/README.md), set VITE_MODE=live, VITE_READ_ONLY=true and VITE_API_BASE_URL to the HTTPS API origin at build time. Allow the frontend origin in CORS. The local launcher supplies these settings automatically for loopback HTTP.
 - The client checks [shared response schemas](contracts/schemas), mode, language, coverage and freshness. It does not send a simulation token or silently substitute fixtures after a live failure.
 - The public API serves health, forecast, advisory, audio and subscription routes. There is no public simulation or send-mail route.

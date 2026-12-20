@@ -1438,3 +1438,84 @@ dialog [role="alert"] {
   text-decoration: underline;
   margin-left: auto;
 }
+
+.field-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+}
+.field-choice {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #d1e1d9;
+  background: var(--panel);
+  border-radius: 14px;
+}
+.field-choice span {
+  position: absolute;
+  top: 8px;
+  left: 15px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  pointer-events: none;
+}
+.field-choice select {
+  width: 100%;
+  padding: 27px 36px 9px 15px;
+  appearance: none;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  border-radius: inherit;
+  text-overflow: ellipsis;
+}
+.field-choice svg {
+  position: absolute;
+  right: 12px;
+  top: 42%;
+  pointer-events: none;
+  color: var(--accent);
+}
+.field-choice:hover {
+  border-color: var(--accent);
+}
+.reach {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 960px) {
+  .field-choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .reach {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 650px) {
+  .field-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 16px 0;
+  }
+  .field-choice:first-child {
+    grid-column: 1/-1;
+  }
+  .field-choice select {
+    padding-left: 10px;
+    padding-right: 23px;
+    font-size: 14px;
+  }
+  .field-choice span {
+    left: 10px;
+  }
+  .field-choice svg {
+    right: 5px;
+  }
+}

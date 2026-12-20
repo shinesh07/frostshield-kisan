@@ -448,10 +448,10 @@
       "else": {
         "properties": {
           "district": {
-            "const": "ludhiana"
+            "enum": ["ludhiana", "jalandhar", "karnal", "hisar", "agra", "meerut", "karimnagar", "nizamabad", "guntur", "kurnool"]
           },
           "crop": {
-            "const": "potato"
+            "enum": ["potato", "wheat", "mustard", "chickpea", "tomato", "peas", "paddy", "groundnut"]
           }
         }
       }

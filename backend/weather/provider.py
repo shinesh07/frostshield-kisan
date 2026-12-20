@@ -1,4 +1,4 @@
-"""Open-Meteo adapter for one representative point, not a field measurement."""
+"""Open-Meteo adapter for a representative district point, not a field measurement."""
 
 import json
 import math
@@ -6,10 +6,12 @@ from datetime import timedelta, timezone
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+from advisories.regions import DISTRICTS, point
+
 IST = timezone(timedelta(hours=5, minutes=30))
 HOUR = timedelta(hours=1)
-POINT = "Ludhiana, Punjab"
-LATITUDE, LONGITUDE = 30.9010, 75.8573
+POINT = point("ludhiana")
+LATITUDE, LONGITUDE = DISTRICTS["ludhiana"]["lat"], DISTRICTS["ludhiana"]["lon"]
 # Open-Meteo returns the centre of a model grid cell. Allow a nearby cell,
 # but never silently label a distant point as the pilot location.
 MAX_GRID_OFFSET_KM = 15
@@ -20,22 +22,29 @@ FIELDS = {
     "wind_speed_10m": ("windKmh", "km/h", 0, 500),
     "cloud_cover": ("cloudPct", "%", 0, 100),
 }
-URL = "https://api.open-meteo.com/v1/forecast?" + urlencode(
-    {
-        "latitude": f"{LATITUDE:.4f}",
-        "longitude": f"{LONGITUDE:.4f}",
-        "hourly": ",".join(FIELDS),
-        "timezone": "Asia/Kolkata",
-        "forecast_days": 4,
-        "temperature_unit": "celsius",
-        "wind_speed_unit": "kmh",
-    },
-    safe=",",
-)
 
 
-def fetch():
-    with urlopen(URL, timeout=4) as response:
+def url(district):
+    row = DISTRICTS[district]
+    return "https://api.open-meteo.com/v1/forecast?" + urlencode(
+        {
+            "latitude": row["lat"],
+            "longitude": row["lon"],
+            "hourly": ",".join(FIELDS),
+            "timezone": "Asia/Kolkata",
+            "forecast_days": 4,
+            "temperature_unit": "celsius",
+            "wind_speed_unit": "kmh",
+        },
+        safe=",",
+    )
+
+
+URL = url("ludhiana")
+
+
+def fetch(district="ludhiana"):
+    with urlopen(url(district), timeout=4) as response:
         return json.loads(response.read(256_000))
 
 
@@ -59,13 +68,14 @@ def validate_rows(rows, first):
                 raise ValueError("Invalid " + key)
 
 
-def normalize(data, now):
+def normalize(data, now, district="ludhiana"):
+    row = DISTRICTS[district]
     lat, lon = data["latitude"], data["longitude"]
     if any(type(v) not in (int, float) or not math.isfinite(v) for v in (lat, lon)):
         raise ValueError("Invalid forecast coordinates")
     # Local equirectangular distance for the pilot area.
     offset = 111.2 * math.hypot(
-        lat - LATITUDE, (lon - LONGITUDE) * math.cos(math.radians(LATITUDE))
+        lat - row["lat"], (lon - row["lon"]) * math.cos(math.radians(row["lat"]))
     )
     if offset > MAX_GRID_OFFSET_KM:
         raise ValueError("Forecast outside pilot area")
@@ -95,7 +105,7 @@ def normalize(data, now):
     validate_rows(rows, first)
     return {
         "status": "fresh",
-        "point": POINT,
+        "point": point(district),
         "source": SOURCE,
         "fetchedAt": now.astimezone(IST).isoformat(),
         "hours": rows,

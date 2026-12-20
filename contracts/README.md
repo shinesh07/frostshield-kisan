@@ -1,6 +1,6 @@
-# Shared API agreement · v0.1.0
+# Shared API agreement · v0.2.0
 
-[OpenAPI 3.1](openapi.yaml) defines six planned operations. [JSON Schemas](schemas/) define reusable response shapes. Resolve relative references from the file containing them. No service is deployed.
+[OpenAPI 3.1](openapi.yaml) defines six planned operations. [JSON Schemas](schemas/) define reusable response shapes. Resolve relative references from the file containing them. The public API exposes five operations. Simulation stays client-side.
 
 ## How to work independently
 
@@ -14,12 +14,12 @@
 | --- | --- | --- |
 | GET /api/forecast | district | Hourly weather or explicit unavailable state |
 | GET /api/advisory | district, crop, language | Full card, including unsupported selections |
-| GET /api/audio | cardId, language | Playback link with expiry, pending, or unavailable |
+| GET /api/audio | cardId, language, district, crop (defaults to ludhiana and potato for legacy clients) | Playback link with expiry, pending, or unavailable |
 | POST /api/subscribe | email, district, crop, language | HTTP 202 confirmation requested. The user must confirm via SNS |
 | POST /api/simulate | team bearer token, scenario, language, sendTestEmail | Isolated test card. Use false for preview. Only the server-configured test inbox may receive mail |
 | GET /api/health | None | ok or degraded without infrastructure details |
 
-Use lowercase district and crop slugs. Supported values are ludhiana and potato. Use en-IN, hi-IN or te-IN. Example read request:
+Use lowercase district and crop slugs. Select a district and crop from the [regional catalogue](../content/coverage.json). The state is inferred from the district. Use en-IN, hi-IN or te-IN. Example read request:
 
 ```text
 GET /api/advisory?district=ludhiana&crop=potato&language=te-IN
